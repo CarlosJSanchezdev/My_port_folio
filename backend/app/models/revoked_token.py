@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime, timedelta
+from datetime import datetime
 
 class RevokedToken(db.Model):
     """Modelo para tokens revocados (blacklist)"""

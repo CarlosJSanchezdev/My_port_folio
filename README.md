@@ -47,15 +47,21 @@ El frontend se despliega automáticamente en Vercel desde la rama `main`. El bui
 
 - Blog con artículos desde BD
 - Formulario de contacto con almacenamiento en BD
-- Verificación por email vía Resend (código de 6 dígitos)
-- Panel de administración de mensajes y blog
+- Verificación por email vía Resend (código de 6 caracteres alfanuméricos)
+- Endpoints de administración de mensajes y blog protegidos por JWT (sin UI todavía)
 - Diseño responsive
 
-## Variables de entorno backend (`.env`)
+## Variables de entorno backend
+
+Copia [`backend/.env.example`](backend/.env.example) y completa los valores. Mínimo:
 
 ```
 DATABASE_URL=postgresql://...
 RESEND_API_KEY=re_...
 FRONTEND_URL=https://carlosjsanchezdev.vercel.app
 SECRET_KEY=...
+ADMIN_EMAILS=cjsatlas@hotmail.com
 ```
+
+En local usa `AUTH_COOKIE_SECURE=false` y `AUTH_COOKIE_SAMESITE=Lax`; en producción
+cross-site (Vercel → Render) usa `AUTH_COOKIE_SECURE=true` y `AUTH_COOKIE_SAMESITE=None`.

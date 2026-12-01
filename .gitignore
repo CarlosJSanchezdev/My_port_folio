@@ -61,6 +61,9 @@ backend/venv/
 # Local Env - NUNCA hacer commit de .env con credenciales reales
 .env*
 backend/.env*
+!backend/.env.example
+backend/env_*
+backend/env.local*
 
 # Logs
 *.log

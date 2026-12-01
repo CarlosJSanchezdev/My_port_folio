@@ -1,113 +1,102 @@
-from flask import Flask, request, jsonify
-from flask_sqlalchemy import SQLAlchemy
-from flask_migrate import Migrate
-from flask_cors import CORS
-from flask_mail import Mail
-from flask_session import Session
-from app.config import Config
-import logging
 from collections import defaultdict
 from datetime import datetime, timedelta
+import logging
+
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+from flask_mail import Mail
+from flask_migrate import Migrate
+from flask_sqlalchemy import SQLAlchemy
+from werkzeug.exceptions import HTTPException
+
+from app.config import Config
 
 # Inicializar extensiones
 db = SQLAlchemy()
 migrate = Migrate()
 mail = Mail()
-sess = Session()
 
-# Configuración del logger para seguridad 
+# Configuración del logger para seguridad
 security_logger = logging.getLogger('security')
 
-# Rate limiter en memoria - caché para evitar queries a BD
+# Rate limiter en memoria - pendiente de mover a almacenamiento compartido (Fase 1)
 email_request_cache = {}  # {email: [timestamp1, timestamp2, ...]}
+
+
+def _validate_config(app):
+    """Fail-fast: sin secretos no se arranca la app."""
+    secret = app.config.get('SECRET_KEY')
+    jwt_secret = app.config.get('JWT_SECRET_KEY')
+    if not secret or not jwt_secret:
+        raise RuntimeError(
+            'SECRET_KEY y JWT_SECRET_KEY son obligatorios. '
+            'Configúralos en el entorno antes de arrancar la aplicación.'
+        )
+    weak_defaults = {'dev-secret-key-change-in-production', 'changeme'}
+    if not app.config.get('TESTING') and secret in weak_defaults:
+        raise RuntimeError('SECRET_KEY no puede ser un valor por defecto inseguro.')
+
+
 def create_app(config_class=Config):
     """Factory function para crear la aplicación Flask"""
 
-    # Crear la instancia de Flask
     app = Flask(__name__)
-
-    # Cargar la configuración 
     app.config.from_object(config_class)
+    _validate_config(app)
 
     # Inicializar extensiones con la app
     db.init_app(app)
     migrate.init_app(app, db)
     mail.init_app(app)
-    sess.init_app(app)
 
-    # Configuración de CORS
+    # CORS: allowlist explícita. No se responde con eco del Origin recibido.
     CORS(app, resources={
         r"/api/*": {
-            "origins": [
-                "http://localhost:4200",
-                "http://127.0.0.1:4200",
-                "https://localhost:4200", 
-                "https://127.0.0.1:4200",
-                "http://localhost:4000",
-                "http://127.0.0.1:4000",
-                "https://carlosjsanchezdev.vercel.app",
-                "https://my-port-folio-n6vb.onrender.com"
-            ],
+            "origins": app.config.get('CORS_ORIGINS', []),
             "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
             "allow_headers": ["Content-Type", "Authorization", "Accept"],
-            "supports_credentials": True  # Necesario para sesiones
+            "supports_credentials": True,
         }
     })
 
-    # Headers de seguridad Globales
+    # Headers de seguridad globales
     @app.after_request
     def security_headers(response):
-        """Agregar headers de seguridad a todas las responses"""
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
-        response.headers['X-XSS-Protection'] = '1; mode=block'
         return response
 
-    # Middleware para OPTIONS preflight (CORS)
-    @app.before_request
-    def handle_preflight():
-        if request.method == 'OPTIONS':
-            origin = request.headers.get('Origin', '*')
-            response = jsonify({'status': 'ok'})
-            response.headers['Access-Control-Allow-Origin'] = origin
-            response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
-            response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, Accept'
-            response.headers['Access-Control-Allow-Credentials'] = 'true'
-            response.headers['Access-Control-Max-Age'] = '3600'
-            return response
-
-    # Rate limiting básico
+    # Rate limiting básico - pendiente de mover a almacenamiento compartido (Fase 1)
     request_log = defaultdict(list)
 
     @app.before_request
     def rate_limiting():
-        """Rate limiting básico para prevenir abusos"""
         if request.path.startswith('/api/'):
             client_ip = request.remote_addr
             now = datetime.now()
 
-            # Limpiar requests antiguos (Últimos 5 minutos)
-            request_log[client_ip] = [req_time for req_time in request_log[client_ip] 
-                                    if now - req_time < timedelta(minutes=5)]
+            request_log[client_ip] = [
+                req_time for req_time in request_log[client_ip]
+                if now - req_time < timedelta(minutes=5)
+            ]
 
-            # Limitar a 100 requests cada 5 minutos
             if len(request_log[client_ip]) >= 100:
-                security_logger.warning(f"Rate limit exceeded for {client_ip}")
+                security_logger.warning("Rate limit exceeded for %s", client_ip)
                 return jsonify({
                     "error": "Too Many Requests",
                     "message": "Rate limit exceeded. Try again later."
                 }), 429
             request_log[client_ip].append(now)
 
-    # Middleware de seguridad simplificado
+    # Middleware de seguridad: solo log informativo
     @app.before_request
     def security_checks():
-        """Middleware para filtrado básico de requests"""
-        
-        # Solo log, sin bloquear (para desarrollo)
-        security_logger.info(f"Request: {request.method} {request.path} - From: {request.remote_addr}")
+        security_logger.info(
+            "Request: %s %s - From: %s",
+            request.method, request.path, request.remote_addr,
+        )
 
-    # ✅ RUTAS PRINCIPALES - Solo definidas aquí
+    # Rutas principales
     @app.route('/')
     def home():
         return jsonify({
@@ -115,9 +104,9 @@ def create_app(config_class=Config):
             "status": "success",
             "endpoints": {
                 "projects": "/api/projects",
-                "blog": "/api/blog", 
-                "contact": "/api/contact"
-            }
+                "blog": "/api/blog",
+                "contact": "/api/contact",
+            },
         })
 
     @app.route('/health')
@@ -125,7 +114,7 @@ def create_app(config_class=Config):
         return jsonify({
             "status": "healthy",
             "service": "portfolio-backend",
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now().isoformat(),
         })
 
     @app.route('/favicon.ico')
@@ -140,42 +129,42 @@ Disallow: /admin/
 Allow: /$
 """, 200, {'Content-Type': 'text/plain'}
 
-    # Registrar blueprints
     register_blueprints(app)
 
-    # Manejo de errores globales
     @app.errorhandler(404)
     def not_found_error(error):
         return jsonify({
-            "error": "Endpoint Not Found",
-            "message": "The requested URL was not found on the server.",
-            "path": request.path,
-            "status": 404
+            "success": False,
+            "error": "Endpoint no encontrado",
+            "status": 404,
         }), 404
 
-    @app.errorhandler(500)
+    @app.errorhandler(Exception)
     def internal_error(error):
+        if isinstance(error, HTTPException):
+            return error
+        app.logger.exception("Error no controlado: %s", error)
         return jsonify({
-            "error": "Internal Server Error", 
-            "message": "An unexpected error occurred. Please try again later.",
-            "status": 500
+            "success": False,
+            "error": "Ocurrió un error inesperado. Intenta de nuevo más tarde.",
+            "status": 500,
         }), 500
 
-    # Crear tablas en la BD
+    # Crear tablas en la BD - pendiente de retirar en Fase 2 (migraciones)
     with app.app_context():
         db.create_all()
 
     return app
 
+
 def register_blueprints(app):
     """Registrar todos los blueprints"""
-    from app.routes.projects import bp as projects_bp
+    from app.routes.auth import bp as auth_bp
     from app.routes.blog import bp as blog_bp
     from app.routes.contact import bp as contact_bp
-    from app.routes.auth import bp as auth_bp
+    from app.routes.projects import bp as projects_bp
     from app.routes.protected import bp as protected_bp
 
-    # Registrar blueprints
     app.register_blueprint(projects_bp, url_prefix='/api/projects')
     app.register_blueprint(blog_bp, url_prefix='/api/blog')
     app.register_blueprint(contact_bp, url_prefix='/api/contact')
