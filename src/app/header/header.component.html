@@ -1,68 +1,90 @@
-<header class="header">
-  <div class="header-container">
-    <!-- Logo -->
-    <div class="header-logo">
-      <a routerLink="/about" class="logo-link">
-        <span class="logo-text">Carlos</span>
-        <span class="logo-accent">Sánchez</span>
-      </a>
-    </div>
-
-    <!-- Desktop Navigation -->
-    <nav class="header-nav">
-      <a routerLink="/about" routerLinkActive="active" class="nav-link">
-        <span class="nav-icon">👋</span>
-        <span>Sobre Mí</span>
-      </a>
-      <a routerLink="/projects" routerLinkActive="active" class="nav-link">
-        <span class="nav-icon">💼</span>
-        <span>Proyectos</span>
-      </a>
-      <a routerLink="/blog" routerLinkActive="active" class="nav-link">
-        <span class="nav-icon">📝</span>
-        <span>Blog</span>
-      </a>
-      <a routerLink="/contact" routerLinkActive="active" class="nav-link">
-        <span class="nav-icon">📧</span>
-        <span>Contacto</span>
-      </a>
-    </nav>
-
-    <!-- CTA Button -->
-    <div class="header-actions" *ngIf="accessLevel() >= 3">
-      <a [href]="cvUrl" target="_blank" class="btn btn-primary btn-sm">
-        Descargar CV
-      </a>
-    </div>
-
-    <!-- Mobile Menu Toggle -->
-    <button class="mobile-menu-toggle" (click)="toggleMobileMenu()" aria-label="Alternar menú">
-      <span class="hamburger-line"></span>
-      <span class="hamburger-line"></span>
-      <span class="hamburger-line"></span>
-    </button>
+<aside class="rail" aria-label="Identidad y navegación principal">
+  <div class="rail-identity">
+    <img
+      class="rail-avatar"
+      src="/assets/profile-720.webp"
+      alt="Retrato de Carlos Sánchez"
+      width="112"
+      height="112"
+    />
+    <p class="rail-kicker">Portafolio · 2026</p>
+    <a routerLink="/about" class="rail-name">Carlos Sánchez</a>
+    <p class="rail-role">Desarrollador Full Stack</p>
+    <p class="rail-status">
+      <span class="status-dot" aria-hidden="true"></span>
+      Disponible para proyectos
+    </p>
   </div>
 
-  <!-- Mobile Navigation -->
-  <nav class="mobile-nav" [class.active]="mobileMenuOpen()">
-    <a routerLink="/about" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">
-      <span class="nav-icon">👋</span>
-      <span>Sobre Mí</span>
-    </a>
-    <a routerLink="/projects" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">
-      <span class="nav-icon">💼</span>
-      <span>Proyectos</span>
-    </a>
-    <a routerLink="/blog" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">
-      <span class="nav-icon">📝</span>
-      <span>Blog</span>
-    </a>
-    <a routerLink="/contact" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">
-      <span class="nav-icon">📧</span>
-      <span>Contacto</span>
-    </a>
-    <a *ngIf="accessLevel() >= 3" [href]="cvUrl" target="_blank" class="mobile-nav-link mobile-cta">
-      Descargar CV
-    </a>
+  <nav class="rail-nav" aria-label="Secciones del portafolio">
+    <a routerLink="/about" routerLinkActive="is-active" class="rail-link">Sobre mí</a>
+    <a routerLink="/projects" routerLinkActive="is-active" class="rail-link">Proyectos</a>
+    <a routerLink="/blog" routerLinkActive="is-active" class="rail-link">Blog</a>
+    <a routerLink="/contact" routerLinkActive="is-active" class="rail-link">Contacto</a>
   </nav>
+
+  <div class="rail-footer">
+    <a
+      *ngIf="accessLevel() >= 2"
+      [href]="cvUrl"
+      class="btn btn-secondary btn-block rail-cv"
+      target="_blank"
+      rel="noopener"
+    >Descargar CV</a>
+
+    <ul class="rail-social" aria-label="Redes y contacto directo">
+      <li><a href="https://github.com/CarlosJSanchezdev" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/carlos-sánchez-b9311b32b" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href="mailto:cjsatlas@hotmail.com">Email</a></li>
+    </ul>
+
+    <p class="rail-copy">Cali, Colombia · © 2026</p>
+  </div>
+</aside>
+
+<div class="mobile-header">
+<header class="mobile-bar">
+  <a routerLink="/about" class="mobile-brand">Carlos Sánchez</a>
+  <button
+    type="button"
+    class="menu-toggle"
+    [attr.aria-expanded]="mobileMenuOpen()"
+    aria-controls="mobile-navigation"
+    [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+    (click)="toggleMobileMenu()"
+  >
+    <span class="menu-lines" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+  </button>
 </header>
+
+<nav
+  id="mobile-navigation"
+  class="mobile-panel"
+  [class.is-open]="mobileMenuOpen()"
+  aria-label="Navegación móvil"
+>
+  <a routerLink="/about" routerLinkActive="is-active" class="mobile-link" (click)="closeMobileMenu()">Sobre mí</a>
+  <a routerLink="/projects" routerLinkActive="is-active" class="mobile-link" (click)="closeMobileMenu()">Proyectos</a>
+  <a routerLink="/blog" routerLinkActive="is-active" class="mobile-link" (click)="closeMobileMenu()">Blog</a>
+  <a routerLink="/contact" routerLinkActive="is-active" class="mobile-link" (click)="closeMobileMenu()">Contacto</a>
+
+  <div class="mobile-panel-footer">
+    <a
+      *ngIf="accessLevel() >= 2"
+      [href]="cvUrl"
+      class="btn btn-primary btn-block"
+      target="_blank"
+      rel="noopener"
+    >Descargar CV</a>
+    <div class="mobile-social">
+      <a href="https://github.com/CarlosJSanchezdev" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/carlos-sánchez-b9311b32b" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="mailto:cjsatlas@hotmail.com">Email</a>
+    </div>
+  </div>
+</nav>
+</div>

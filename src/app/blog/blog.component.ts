@@ -1,46 +1,34 @@
-import { Component, OnInit, Pipe, PipeTransform, Inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { BlogService, BlogPost } from '../services/blog.service';
-
-@Pipe({
-  name: 'nl2br',
-  standalone: true
-})
-export class Nl2brPipe implements PipeTransform {
-  transform(value: string): string {
-    if (!value) return value;
-    return value.replace(/\n/g, '<br>');
-  }
-}
-
+import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { BlogPost, BlogService } from '../services/blog.service';
 
 interface Article {
+  slug: string;
   title: string;
   summary: string;
-  content: string;
-  date: string;
-  author: string;
+  date: string | null;
   category: string;
   tags: string[];
   readTime: string;
-  image?: string;
 }
+
+const CATEGORIES = ['Todos', 'Frontend', 'Backend', 'Mobile', 'DevOps', 'AI'];
 
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [CommonModule, Nl2brPipe],
+  imports: [CommonModule, RouterModule],
   templateUrl: './blog.component.html',
-  styleUrls: ['./blog.component.css']
+  styleUrls: ['./blog.component.css'],
 })
 export class BlogComponent implements OnInit {
   articles: Article[] = [];
-  selectedArticle: Article | null = null;
   filteredArticles: Article[] = [];
-  selectedCategory: string = 'all';
-  categories: string[] = ['all', 'Frontend', 'Backend', 'Mobile', 'DevOps', 'AI'];
-  loading: boolean = true;
-  error: string = '';
+  selectedCategory = 'Todos';
+  categories = CATEGORIES;
+  loading = true;
+  error = '';
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -58,62 +46,67 @@ export class BlogComponent implements OnInit {
   loadPosts() {
     this.loading = true;
     this.error = '';
-    
     this.blogService.getPosts(true).subscribe({
-      next: (posts) => {
-        this.articles = posts.map(post => this.mapToArticle(post));
-        this.filteredArticles = this.articles;
+      next: posts => {
+        this.articles = posts.map(post => this.mapArticle(post));
+        this.filterByCategory(this.selectedCategory);
         this.loading = false;
       },
-      error: (err) => {
-        console.error('Error loading blog posts:', err);
-        this.error = 'Error al cargar los artículos';
+      error: () => {
+        this.error = 'No se pudieron cargar los artículos.';
         this.loading = false;
-      }
+      },
     });
-  }
-
-  private mapToArticle(post: BlogPost): Article {
-    return {
-      title: post.title,
-      summary: post.excerpt,
-      content: post.content,
-      date: post.published_at ? new Date(post.published_at).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-      author: 'Carlos Sánchez',
-      category: this.getCategoryFromTags(post.tags),
-      tags: post.tags,
-      readTime: `${post.read_time} min`,
-      image: post.featured_image
-    };
-  }
-
-  private getCategoryFromTags(tags: string[]): string {
-    const tagLower = tags.map(t => t.toLowerCase());
-    if (tagLower.some(t => t.includes('angular') || t.includes('react') || t.includes('typescript'))) return 'Frontend';
-    if (tagLower.some(t => t.includes('python') || t.includes('fastapi') || t.includes('flask'))) return 'Backend';
-    if (tagLower.some(t => t.includes('react native') || t.includes('flutter') || t.includes('mobile'))) return 'Mobile';
-    if (tagLower.some(t => t.includes('git') || t.includes('devops'))) return 'DevOps';
-    if (tagLower.some(t => t.includes('ai') || t.includes('openai') || t.includes('gpt'))) return 'AI';
-    return 'General';
-  }
-
-  selectArticle(article: Article) {
-    this.selectedArticle = article;
-    if (isPlatformBrowser(this.platformId)) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }
-
-  closeArticle() {
-    this.selectedArticle = null;
   }
 
   filterByCategory(category: string) {
     this.selectedCategory = category;
-    if (category === 'all') {
-      this.filteredArticles = this.articles;
-    } else {
-      this.filteredArticles = this.articles.filter(a => a.category === category);
+    this.filteredArticles = category === 'Todos'
+      ? this.articles
+      : this.articles.filter(article => article.category === category);
+  }
+
+  trackBySlug(_index: number, article: Article) {
+    return article.slug;
+  }
+
+  private mapArticle(post: BlogPost): Article {
+    return {
+      slug: post.slug,
+      title: post.title,
+      summary: post.excerpt,
+      date: post.published_at ? this.formatDate(post.published_at) : null,
+      category: this.getCategoryFromTags(post.tags ?? []),
+      tags: post.tags ?? [],
+      readTime: `${post.read_time} min de lectura`,
+    };
+  }
+
+  private formatDate(value: string): string {
+    return new Intl.DateTimeFormat('es-CO', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(value));
+  }
+
+  private getCategoryFromTags(tags: string[]): string {
+    const values = tags.map(tag => tag.toLowerCase());
+    if (values.some(tag => tag.includes('react native') || tag.includes('flutter') || tag.includes('mobile'))) {
+      return 'Mobile';
     }
+    if (values.some(tag => tag.includes('python') || tag.includes('fastapi') || tag.includes('flask') || tag.includes('sql'))) {
+      return 'Backend';
+    }
+    if (values.some(tag => tag.includes('angular') || tag.includes('react') || tag.includes('typescript') || tag.includes('css'))) {
+      return 'Frontend';
+    }
+    if (values.some(tag => tag.includes('git') || tag.includes('devops') || tag.includes('docker'))) {
+      return 'DevOps';
+    }
+    if (values.some(tag => tag.includes('ai') || tag.includes('openai') || tag.includes('gpt'))) {
+      return 'AI';
+    }
+    return 'Frontend';
   }
 }

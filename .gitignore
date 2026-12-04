@@ -72,3 +72,6 @@ backend/logs/
 # Flask Session
 flask_session/
 backend/flask_session/
+
+# Evidencia de auditorías UI locales
+.ui-audit/

@@ -4,7 +4,7 @@ import { map } from 'rxjs/operators';
 import { ApiService } from './api.service';
 
 export interface Project {
-  id?: number;
+  id?: number | string;
   title: string;
   description: string;
   longDescription?: string;

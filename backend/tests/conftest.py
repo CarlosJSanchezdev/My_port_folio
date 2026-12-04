@@ -29,8 +29,6 @@ class TestConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     ADMIN_EMAILS = 'admin@example.com'
     CORS_ORIGINS = ['http://localhost:4200']
-    SESSION_TYPE = 'filesystem'
-    SESSION_FILE_DIR = '/tmp/dsh-portfolio-test-sessions'
     AUTH_COOKIE_NAME = 'auth_token'
     AUTH_COOKIE_SECURE = False
     AUTH_COOKIE_SAMESITE = 'Lax'
@@ -66,6 +64,11 @@ def make_token(app, email='user@example.com', access_level=3, user_id=1):
 @pytest.fixture
 def verified_headers(app):
     return {'Authorization': f'Bearer {make_token(app)}'}
+
+
+@pytest.fixture
+def level_one_headers(app):
+    return {'Authorization': f'Bearer {make_token(app, access_level=1)}'}
 
 
 @pytest.fixture

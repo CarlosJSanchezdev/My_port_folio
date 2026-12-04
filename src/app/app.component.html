@@ -1,8 +1,8 @@
-<!-- app.component.html -->
+<a href="#main-content" class="skip-link" (click)="skipToContent($event)">Saltar al contenido principal</a>
+
 <app-header></app-header>
 
-<main class="container">
+<main id="main-content" class="main" tabindex="-1">
   <router-outlet></router-outlet>
+  <app-footer></app-footer>
 </main>
-
-<app-footer></app-footer>

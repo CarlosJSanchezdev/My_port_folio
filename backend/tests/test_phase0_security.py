@@ -56,11 +56,16 @@ def test_contact_post_stays_public(client):
     assert response.status_code == 201
 
 
-def test_cv_requires_valid_level_three_token(client, verified_headers, level_two_headers):
+def test_cv_requires_a_valid_verified_token(
+    client, verified_headers, level_one_headers, level_two_headers
+):
     assert client.get('/api/protected/cv').status_code == 401
     assert client.get(
-        '/api/protected/cv', headers=level_two_headers
+        '/api/protected/cv', headers=level_one_headers
     ).status_code == 403
+    assert client.get(
+        '/api/protected/cv', headers=level_two_headers
+    ).status_code == 200
     assert client.get('/api/protected/cv', headers=verified_headers).status_code == 200
 
 

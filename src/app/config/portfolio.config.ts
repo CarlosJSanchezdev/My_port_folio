@@ -77,9 +77,9 @@ export const PROJECTS = [
   {
     id: 'portfolio',
     title: 'My Portfolio',
-    description: 'Portafolio profesional con Angular 19 y diseño moderno',
-    longDescription: 'Portafolio personal desarrollado con Angular 19, implementando las últimas características del framework. Diseño moderno con glassmorphism, animaciones suaves y optimización SEO.',
-    technologies: ['Angular 19', 'TypeScript', 'CSS', 'SSR'],
+    description: 'Portafolio profesional con Angular 20, diseño editorial y accesibilidad',
+    longDescription: 'Portafolio personal desarrollado con Angular 20, con navegación accesible y una interfaz sin ruido visual.',
+    technologies: ['Angular 20', 'TypeScript', 'CSS', 'A11y'],
     github_url: 'https://github.com/CarlosJSanchezdev/My_port_folio',
     live_demo_url: '',
     featured_image: '/assets/projects/portfolio.png',
@@ -95,7 +95,7 @@ export const PROJECTS = [
     technologies: ['React Native', 'TypeScript', 'Supabase', 'OpenAI GPT-4', 'PostgreSQL', 'Expo'],
     github_url: 'https://github.com/CarlosJSanchezdev/Comai',
     live_demo_url: '',
-    featured_image: '/assets/projects/comai.png',
+    featured_image: '',
     is_featured: true,
     category: 'Mobile',
     status: 'in-development' // 🚧 En desarrollo
@@ -108,7 +108,7 @@ export const PROJECTS = [
     technologies: ['Python', 'FastAPI', 'SQLAlchemy', 'SQLite', 'WebSockets'],
     github_url: 'https://github.com/CarlosJSanchezdev/app_message',
     live_demo_url: '',
-    featured_image: '/assets/projects/app-message.png',
+    featured_image: '',
     is_featured: true,
     category: 'Backend',
     status: 'in-development' // 🚧 En desarrollo
@@ -121,7 +121,7 @@ export const PROJECTS = [
     technologies: ['Python', 'Flask', 'SQLite', 'HTML', 'CSS', 'JavaScript'],
     github_url: 'https://github.com/CarlosJSanchezdev/salon_scheduler',
     live_demo_url: '',
-    featured_image: '/assets/projects/salon-scheduler.png',
+    featured_image: '',
     is_featured: false,
     category: 'Web',
     status: 'in-development' // 🚧 En desarrollo
@@ -134,7 +134,7 @@ export const PROJECTS = [
     technologies: ['Python', 'Flask', 'SQLite', 'REST API'],
     github_url: 'https://github.com/CarlosJSanchezdev/url_shortener',
     live_demo_url: '',
-    featured_image: '/assets/projects/url-shortener.png',
+    featured_image: '',
     is_featured: false,
     category: 'Backend',
     status: 'in-development' // 🚧 En desarrollo
@@ -147,7 +147,7 @@ export const PROJECTS = [
     technologies: ['JavaScript', 'Node.js', 'Express', 'MongoDB'],
     github_url: 'https://github.com/CarlosJSanchezdev/workList',
     live_demo_url: '',
-    featured_image: '/assets/projects/worklist.png',
+    featured_image: '',
     is_featured: false,
     category: 'Web',
     status: 'in-development' // 🚧 En desarrollo
@@ -160,7 +160,7 @@ export const PROJECTS = [
     technologies: ['Python', 'Flask', 'PostgreSQL', 'HTML', 'CSS'],
     github_url: 'https://github.com/CarlosJSanchezdev/San_Rafael_desarrollo',
     live_demo_url: '',
-    featured_image: '/assets/projects/san-rafael.png',
+    featured_image: '',
     is_featured: false,
     category: 'Web',
     status: 'in-development' // 🚧 En desarrollo
@@ -173,7 +173,7 @@ export const PROJECTS = [
     technologies: ['React', 'TypeScript', 'Tailwind CSS'],
     github_url: 'https://github.com/CarlosJSanchezdev/frontend-coms',
     live_demo_url: '',
-    featured_image: '/assets/projects/frontend-coms.png',
+    featured_image: '',
     is_featured: false,
     category: 'Web',
     status: 'in-development' // 🚧 En desarrollo

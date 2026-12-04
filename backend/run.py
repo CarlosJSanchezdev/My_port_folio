@@ -40,12 +40,12 @@ def security_info():
         } , 404"""
 
 if __name__ == '__main__':
-    #Obtener  puerto de enviroment variable o usar 5000 por defecto 
+    # Obtener puerto de enviroment variable o usar 5000 por defecto
     port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
     app.run(
-        host='0.0.0.0', #permite las conexiones desde cualquier ip 
+        host='0.0.0.0',  # permite las conexiones desde cualquier ip
         port=port,
-        debug=True, #solo en desarrollo
-        #hreaded=True
+        debug=debug,
     )
     

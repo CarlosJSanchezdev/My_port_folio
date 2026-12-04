@@ -1,8 +1,8 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { BehaviorSubject, Observable, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 export interface AuthStatus {
@@ -38,21 +38,21 @@ export class AuthService {
     @Inject(PLATFORM_ID) private platformId: Object
   ) {
     if (isPlatformBrowser(this.platformId)) {
-      this.checkAuthStatus();
+      this.checkAuthStatus().subscribe();
     }
   }
 
-  checkAuthStatus(): void {
-    this.http.get<AuthStatus>(`${this.apiUrl}/status`, { 
-      withCredentials: true 
-    }).subscribe({
-      next: (status) => {
-        this.authStatusSubject.next(status);
-      },
-      error: () => {
-        this.authStatusSubject.next({ authenticated: false, access_level: 1 });
-      }
-    });
+  checkAuthStatus(): Observable<AuthStatus> {
+    return this.http.get<AuthStatus>(`${this.apiUrl}/status`, {
+      withCredentials: true
+    }).pipe(
+      tap((status) => this.authStatusSubject.next(status)),
+      catchError(() => {
+        const fallback: AuthStatus = { authenticated: false, access_level: 1 };
+        this.authStatusSubject.next(fallback);
+        return of(fallback);
+      })
+    );
   }
 
   requestVerification(email: string, name: string): Observable<any> {

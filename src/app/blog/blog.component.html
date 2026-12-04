@@ -1,138 +1,60 @@
-<div class="blog-page">
-  <!-- Blog List View -->
-  <div *ngIf="!selectedArticle">
-    <!-- Header Section -->
-    <section class="blog-header">
-      <div class="header-content">
-        <h1 class="page-title">Blog</h1>
-        <p class="page-description">
-          Artículos sobre desarrollo web, tecnologías modernas y mejores prácticas de programación.
-        </p>
-      </div>
-    </section>
+<div class="page">
+  <header class="page-header">
+    <p class="eyebrow">Notas de trabajo</p>
+    <h1 class="page-title">Blog</h1>
+    <p class="page-lede">
+      Apuntes sobre desarrollo web, arquitectura, accesibilidad y las herramientas
+      que uso en el día a día.
+    </p>
+  </header>
 
-    <!-- Filter Section -->
-    <section class="filter-section">
-      <div class="filter-container">
-        <h2 class="filter-title">Categorías</h2>
-        <div class="filter-buttons">
-          <button *ngFor="let category of categories" class="filter-btn" [class.active]="selectedCategory === category"
-            (click)="filterByCategory(category)">
-            {{ category === 'all' ? 'Todas' : category }}
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Articles Grid -->
-    <section class="articles-section">
-      <div class="articles-container">
-        <!-- Loading State -->
-        <div class="loading-state" *ngIf="loading">
-          <div class="loading-spinner"></div>
-          <p>Cargando artículos...</p>
-        </div>
-
-        <!-- Error State -->
-        <div class="error-state" *ngIf="error && !loading">
-          <div class="error-icon">⚠️</div>
-          <h3>Error al cargar los artículos</h3>
-          <p>{{ error }}</p>
-          <button class="retry-btn" (click)="loadPosts()">Reintentar</button>
-        </div>
-
-        <!-- Articles -->
-        <div class="articles-grid" *ngIf="!loading && !error">
-          <article *ngFor="let article of filteredArticles" class="article-card" (click)="selectArticle(article)">
-            <div class="article-image">
-              <img [src]="article.image || '/assets/blog/placeholder.png'" [alt]="article.title" class="card-image" />
-              <div class="article-category">{{ article.category }}</div>
-            </div>
-            <div class="article-content">
-              <div class="article-meta">
-                <span class="article-date">📅 {{ article.date }}</span>
-                <span class="article-read-time">⏱️ {{ article.readTime }}</span>
-              </div>
-              <h3 class="article-title">{{ article.title }}</h3>
-              <p class="article-summary">{{ article.summary }}</p>
-              <div class="article-tags">
-                <span class="tag" *ngFor="let tag of article.tags">{{ tag }}</span>
-              </div>
-              <div class="article-footer">
-                <span class="article-author">Por {{ article.author }}</span>
-                <button class="read-more-btn">Leer más →</button>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <!-- Empty State -->
-        <div class="empty-state" *ngIf="!loading && !error && filteredArticles.length === 0">
-          <div class="empty-icon">📝</div>
-          <h3>No hay artículos en esta categoría</h3>
-          <p>Intenta seleccionar otra categoría</p>
-        </div>
-      </div>
-    </section>
+  <div class="blog-toolbar">
+    <div class="filter-group" role="group" aria-label="Filtrar artículos por categoría">
+      <button
+        type="button"
+        class="filter-btn"
+        *ngFor="let category of categories"
+        [class.is-active]="selectedCategory === category"
+        [attr.aria-pressed]="selectedCategory === category"
+        (click)="filterByCategory(category)"
+      >{{ category }}</button>
+    </div>
+    <p class="article-count" aria-live="polite">
+      {{ filteredArticles.length }} {{ filteredArticles.length === 1 ? 'artículo' : 'artículos' }}
+    </p>
   </div>
 
-  <!-- Article Detail View -->
-  <div *ngIf="selectedArticle" class="article-detail">
-    <!-- Article Header -->
-    <section class="detail-header">
-      <div class="detail-header-content">
-        <button class="back-btn" (click)="closeArticle()">
-          ← Volver al Blog
-        </button>
-        <div class="detail-category">{{ selectedArticle.category }}</div>
-        <h1 class="detail-title">{{ selectedArticle.title }}</h1>
-        <div class="detail-meta">
-          <span class="meta-item">
-            <span class="meta-icon">👤</span>
-            {{ selectedArticle.author }}
-          </span>
-          <span class="meta-item">
-            <span class="meta-icon">📅</span>
-            {{ selectedArticle.date }}
-          </span>
-          <span class="meta-item">
-            <span class="meta-icon">⏱️</span>
-            {{ selectedArticle.readTime }} de lectura
-          </span>
-        </div>
-        <div class="detail-tags">
-          <span class="tag" *ngFor="let tag of selectedArticle.tags">{{ tag }}</span>
-        </div>
-      </div>
-    </section>
+  <p class="loading-note" *ngIf="loading">Cargando artículos…</p>
 
-    <!-- Article Content -->
-    <section class="detail-content">
-      <div class="content-wrapper">
-        <div class="article-image-large" *ngIf="selectedArticle.image">
-          <img [src]="selectedArticle.image" [alt]="selectedArticle.title" />
-        </div>
-        <div class="article-body">
-          <p [innerHTML]="selectedArticle.content | nl2br"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Article Footer -->
-    <section class="detail-footer">
-      <div class="footer-content">
-        <div class="share-section">
-          <h3>Compartir este artículo</h3>
-          <div class="share-buttons">
-            <button class="share-btn twitter">🐦 Twitter</button>
-            <button class="share-btn linkedin">💼 LinkedIn</button>
-            <button class="share-btn facebook">📘 Facebook</button>
-          </div>
-        </div>
-        <button class="back-btn-bottom" (click)="closeArticle()">
-          ← Volver al Blog
-        </button>
-      </div>
-    </section>
+  <div class="error-note" *ngIf="error" role="alert">
+    <p>{{ error }}</p>
+    <button type="button" class="btn btn-secondary" (click)="loadPosts()">Reintentar</button>
   </div>
+
+  <ul class="article-list" *ngIf="!loading && !error">
+    <li class="article-row" *ngFor="let article of filteredArticles; let i = index; trackBy: trackBySlug">
+      <div class="article-index" aria-hidden="true">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</div>
+      <div class="article-main">
+        <div class="meta-row">
+          <span class="article-category">{{ article.category }}</span>
+          <span *ngIf="article.date">{{ article.date }}</span>
+          <span>{{ article.readTime }}</span>
+        </div>
+        <h2 class="article-title">
+          <a [routerLink]="['/blog', article.slug]">{{ article.title }}</a>
+        </h2>
+        <p class="article-summary">{{ article.summary }}</p>
+        <ul class="chip-row article-tags" aria-label="Etiquetas">
+          <li class="chip" *ngFor="let tag of article.tags">{{ tag }}</li>
+        </ul>
+      </div>
+      <a [routerLink]="['/blog', article.slug]" class="article-link" [attr.aria-label]="'Leer ' + article.title">
+        Leer <span aria-hidden="true">→</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="empty-note" *ngIf="!loading && !error && filteredArticles.length === 0">
+    No hay artículos en esta categoría.
+  </p>
 </div>

@@ -13,7 +13,7 @@ bp = Blueprint('protected', __name__)
 @token_required
 def get_cv():
     """Sirve el CV solo a usuarios autenticados con nivel 3."""
-    if g.access_level < 3:
+    if g.access_level < 2:
         return error_response("Nivel de acceso insuficiente", 403)
 
     protected_dir = os.path.abspath(

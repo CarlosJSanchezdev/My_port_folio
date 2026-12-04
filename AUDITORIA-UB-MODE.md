@@ -228,6 +228,8 @@ De 64 funciones Python, 8 superan 50 líneas. Ninguna se puede declarar bajo CRA
 
 ### Fase 1 — Una sola fuente de verdad para el acceso (P0/P1, 1–2 días)
 
+> **Estado: ✅ ejecutada** (ver §8). Tests en `backend/tests/test_phase1_auth.py`.
+
 | ID | Tarea | Test / verificación |
 |---|---|---|
 | 1.1 | **Rediseño first-principles:** JWT firmado en cookie `httpOnly` es la única sesión. `access_level` (1 público, 2 email verificado, 3 propietario) vive en BD con `CheckConstraint`; `role` separado. Eliminar `Flask-Session` y `sess.init_app`. | grep: no queda `session[` de auth; `CheckConstraint` probado insertando 4 → falla |
@@ -376,3 +378,96 @@ Smoke test del factory con configuración tipo producción: 21 rutas cargan y CO
 - Migración de esquema para `read`/`role`: no fue necesaria en Fase 0 (se eliminó el endpoint roto y el admin se resuelve por `ADMIN_EMAILS`); Fase 2 la reemplaza con un baseline real.
 - Rate limiting compartido, endurecimiento de `verify_code`, eliminación de `localStorage` y PII del bundle: Fase 1.
 - `session` ya no se usa para auth; Flask-Session queda instalado en el venv local hasta reinstalar, pero ya no está en `requirements.txt` ni se inicializa.
+
+---
+
+## 8. Ejecución Fase 1
+
+**Estado:** código y tests listos, **sin commit** (pendiente de prueba del usuario).
+
+### Decisiones de diseño
+
+- **Tres niveles explícitos:** `1 = público`, `2 = email verificado`, `3 = propietario/admin`.
+  El servidor asigna 3 solo si el email está en `ADMIN_EMAILS`; cualquier otro email
+  verificado recibe 2. Antes, cualquier verificado recibía 3 y el gating era decorativo.
+- **Autorización de administración:** allowlist `ADMIN_EMAILS` (sin columna nueva ni migración).
+- **Una sola rate limit por verificación:** tabla `rate_limit_hits` compartida por workers
+  (email 5/hora + IP 20/hora). Se eliminan los dos dicts en memoria.
+- **Código de verificación:** generado con `secrets`, comparado con `secrets.compare_digest`,
+  un solo código activo por email, intentos contados antes de comparar, bloqueo real a los 5,
+  expiración/limpieza al emitir uno nuevo.
+- **`owner_info`:** email y ubicación nivel 1; teléfono/WhatsApp/horario/CV/portafolio nivel 2.
+- **Frontend:** se elimina por completo `localStorage` (`portfolio_verified`, `isVerified`,
+  `storeVerification`); el estado se deriva de `GET /api/auth/status` y de la cookie JWT.
+  El gating visual pasa de `>= 3` a `>= 2` y el modal habla de 6 caracteres alfanuméricos.
+
+### Cambios aplicados
+
+| Archivo | Cambio |
+|---|---|
+| `backend/app/models/user.py` | Niveles 1/2/3 con `CheckConstraint`; default 2; constantes exportadas |
+| `backend/app/models/email_verification.py` | `secrets.choice`, `MAX_ATTEMPTS`, `TTL_MINUTES`, invalidación y limpieza |
+| `backend/app/models/rate_limit.py` + `services/rate_limit.py` | Ventana deslizante persistida en BD |
+| `backend/app/routes/auth.py` | Verificación endurecida, niveles correctos, rate limit compartido |
+| `backend/app/routes/protected.py` | CV para nivel ≥ 2 |
+| `backend/app/__init__.py` | Se eliminan los dicts globales y el limiter en memoria |
+| `backend/seed_owner_info.py` | Niveles 1/2 coherentes con el gating |
+| `src/app/services/auth.service.ts` | `checkAuthStatus()` devuelve observable y refresca el subject |
+| `src/app/contact/*`, `about`, `header` | Sin `localStorage`; gating visual a nivel 2 |
+| `src/app/components/verification-modal/*` | Copy/placeholder alfanumérico |
+
+### Evidencia
+
+```
+cd backend
+.venv/bin/python -m pytest
+23 passed
+
+npm run build
+Application bundle generation complete. [82.209 seconds]
+Initial total 461.51 kB (budget 600 kB warning / 1 MB error)
+```
+
+Tests nuevos (11): nivel 2 para visitante, nivel 3 para owner, intentos que bloquean,
+código de un solo uso, código nuevo invalida el anterior, expiración, rate limit por
+email, rate limiter compartido en BD, filtro de `owner_info` por nivel y formato del código.
+
+### Pendiente antes de commitear / desplegar
+
+1. **Re-sembrar `owner_info`** en la BD real (el script ahora inserta niveles 1/2; las filas
+   viejas nivel 3 no se actualizan solas): `python seed_owner_info.py` con el entorno correcto.
+2. **Rotar `SECRET_KEY`** (ya recomendado en Fase 0) invalida los JWT viejos que pudieran
+   llevar `access_level=3`; sin rotación siguen vigentes hasta 30 días.
+3. Probar en local el flujo: pedir código → verificar → ver teléfono/WhatsApp/CV → logout.
+   El envío real de email usa Resend; para una prueba sin email se puede leer el código en
+   `email_verifications` o usar el entorno de test.
+4. Tests de frontend: no se ejecutaron porque no hay Chrome/Karma en esta máquina; `ng build`
+   pasa y valida plantillas y tipos.
+
+### Deuda trasladada
+
+- Migración Alembic para `rate_limit_hits` y el `CHECK` de `access_level`; quitar `create_all` (Fase 2).
+- Eliminar PII del bundle y `localStorage` residual ya no existe; queda el teléfono/email en
+  `portfolio.config.ts` y footer (Fase 3).
+- Tests de frontend y CI (Fase 4).
+
+### Incidencia de arranque local (2026-12-01)
+
+`run_local.py` fallaba porque `backend/.env.local` tenía una `DATABASE_URL` de
+Supabase con un tenant inexistente (`tenant/user ... not found`). No era un bug
+del código: `create_app()` intentaba `db.create_all()` contra esa BD.
+
+Correcciones:
+- `.env.local` (ignorado por git) pasa a `DATABASE_URL=sqlite:///portfolio_local.db`
+  y se elimina la URL obsoleta; `ADMIN_EMAILS` queda explícito.
+- `run_local.py` resuelve `.env.local` desde su propio directorio (funciona aunque
+  se ejecute desde la raíz), usa `127.0.0.1` por defecto, muestra la BD real sin
+  credenciales y advierte si apunta a una BD remota.
+- `run.py` deja de forzar `debug=True`.
+- Se ejecutó `seed_owner_info.py` contra SQLite: email/ubicación nivel 1 y
+  teléfono/WhatsApp/horario/CV nivel 2.
+- README actualizado con los comandos reales, requisitos, tests, solución de
+  problemas y separación SQLite local vs Supabase producción.
+
+Estado: backend verificado en `http://127.0.0.1:5001` (`/health` 200, 3 proyectos,
+3 posts, owner-info público correcto).

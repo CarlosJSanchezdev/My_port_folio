@@ -1,30 +1,38 @@
 import re
+import secrets
 from datetime import datetime, timezone
 
-from flask import Blueprint, current_app, jsonify, make_response
+from flask import Blueprint, current_app, jsonify, make_response, request
 
 from app import db
 from app.api_utils import error_response, json_body
+from app.clock import utcnow_naive
 from app.models.email_verification import EmailVerification
 from app.models.owner_info import OwnerInfo
 from app.models.revoked_token import RevokedToken
-from app.models.user import User
+from app.models.user import (
+    ACCESS_LEVEL_OWNER,
+    ACCESS_LEVEL_VERIFIED,
+    User,
+)
 from app.services.email_service import send_verification_email
 from app.services.jwt_service import (
     current_payload,
     decode_token,
     extract_token,
     generate_token,
+    is_admin_email,
 )
+from app.services.rate_limit import check_and_record
 
 bp = Blueprint('auth', __name__)
 
 EMAIL_REGEX = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
 
-# Rate limiting simple en memoria (para producción usar Redis) - Fase 1
-email_request_cache = {}
-RATE_LIMIT_WINDOW = 3600  # 1 hora
-MAX_EMAIL_REQUESTS = 5  # 5 solicitudes por hora
+# Límites de solicitud de códigos (ventana deslizante en BD, compartida entre workers)
+VERIFICATION_EMAIL_LIMIT = 5
+VERIFICATION_IP_LIMIT = 20
+RATE_WINDOW_SECONDS = 3600
 
 
 def _auth_cookie_settings():
@@ -35,13 +43,15 @@ def _auth_cookie_settings():
     }
 
 
-def _utcnow_naive():
-    """UTC naive para columnas DateTime sin timezone."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
-
-
 def _cookie_name():
     return current_app.config['AUTH_COOKIE_NAME']
+
+
+def _rate_limit_response(retry_after):
+    minutes = max(1, (retry_after + 59) // 60)
+    return error_response(
+        f'Demasiados intentos. Intenta en {minutes} minutos.', 429
+    )
 
 
 @bp.route('/request-verification', methods=['POST'])
@@ -52,33 +62,34 @@ def request_verification():
         return error_response("Cuerpo JSON inválido", 400)
 
     try:
-        email = data.get('email')
+        email = (data.get('email') or '').strip().lower()
         name = data.get('name', 'Usuario')
 
         if not email or not re.match(EMAIL_REGEX, email):
             return error_response("Email inválido", 400)
 
-        # Rate limiting simple
-        now = datetime.now(timezone.utc)
-        if email in email_request_cache:
-            email_request_cache[email] = [
-                ts for ts in email_request_cache[email]
-                if (now - ts).total_seconds() < RATE_LIMIT_WINDOW
-            ]
+        allowed, retry_after = check_and_record(
+            f'verification:email:{email}',
+            VERIFICATION_EMAIL_LIMIT,
+            RATE_WINDOW_SECONDS,
+        )
+        if not allowed:
+            current_app.logger.warning("Email rate limit hit for %s", email)
+            return _rate_limit_response(retry_after)
 
-            if len(email_request_cache[email]) >= MAX_EMAIL_REQUESTS:
-                oldest = email_request_cache[email][0]
-                retry_after = int(
-                    RATE_LIMIT_WINDOW - (now - oldest).total_seconds()
-                )
-                return error_response(
-                    f'Demasiados intentos. Intenta en {retry_after // 60} minutos.',
-                    429,
-                )
-        else:
-            email_request_cache[email] = []
+        client_ip = request.remote_addr or 'unknown'
+        allowed, retry_after = check_and_record(
+            f'verification:ip:{client_ip}',
+            VERIFICATION_IP_LIMIT,
+            RATE_WINDOW_SECONDS,
+        )
+        if not allowed:
+            current_app.logger.warning("IP rate limit hit for %s", client_ip)
+            return _rate_limit_response(retry_after)
 
-        email_request_cache[email].append(now)
+        # Un único código válido por email: se invalida el anterior y se limpian expirados
+        EmailVerification.invalidate_active_for(email)
+        EmailVerification.cleanup_expired()
 
         verification = EmailVerification(email=email)
         db.session.add(verification)
@@ -96,7 +107,7 @@ def request_verification():
         return jsonify({
             'success': True,
             'message': 'Código enviado a tu email',
-            'expires_in': 600,
+            'expires_in': EmailVerification.TTL_MINUTES * 60,
         }), 200
 
     except Exception:
@@ -109,14 +120,14 @@ def request_verification():
 
 @bp.route('/verify-code', methods=['POST'])
 def verify_code():
-    """Verifica el código ingresado"""
+    """Verifica el código ingresado con límite real de intentos."""
     data = json_body()
     if data is None:
         return error_response("Cuerpo JSON inválido", 400)
 
     try:
-        email = data.get('email')
-        code = data.get('code')
+        email = (data.get('email') or '').strip().lower()
+        code = str(data.get('code') or '').strip().upper()
         name = data.get('name', 'Usuario')
 
         if not email or not code:
@@ -124,32 +135,37 @@ def verify_code():
 
         verification = EmailVerification.query.filter_by(
             email=email,
-            verification_code=code,
             verified=False,
         ).order_by(EmailVerification.created_at.desc()).first()
 
-        if not verification:
+        if not verification or verification.is_expired():
+            current_app.logger.info("No active verification code for %s", email)
+            return error_response("Código inválido o expirado", 400)
+
+        # Se cuenta el intento ANTES de comparar: los códigos incorrectos también cuentan.
+        verification.attempts = (verification.attempts or 0) + 1
+
+        if not secrets.compare_digest(verification.verification_code, code):
+            if verification.attempts >= EmailVerification.MAX_ATTEMPTS:
+                verification.expires_at = utcnow_naive()
+                db.session.commit()
+                current_app.logger.warning(
+                    "Too many verification attempts for %s", email
+                )
+                return error_response(
+                    "Demasiados intentos. Solicita un nuevo código.", 429
+                )
+            db.session.commit()
             current_app.logger.warning(
                 "Invalid verification code attempt for email: %s", email
             )
             return error_response("Código inválido", 400)
 
-        if verification.is_expired():
-            current_app.logger.info("Expired verification code for email: %s", email)
-            return error_response("Código expirado. Solicita uno nuevo.", 400)
-
-        verification.attempts += 1
-
-        if verification.attempts > 5:
-            db.session.commit()
-            current_app.logger.warning(
-                "Too many verification attempts for email: %s", email
-            )
-            return error_response(
-                "Demasiados intentos. Solicita un nuevo código.", 429
-            )
-
         verification.verified = True
+
+        access_level = (
+            ACCESS_LEVEL_OWNER if is_admin_email(email) else ACCESS_LEVEL_VERIFIED
+        )
 
         try:
             user = User.query.filter_by(email=email).first()
@@ -157,21 +173,20 @@ def verify_code():
                 user = User()
                 user.email = email
                 user.name = name
-                user.access_level = 3  # Nivel 3 = Premium (acceso completo)
-                user.last_login = _utcnow_naive()
+                user.access_level = access_level
+                user.last_login = utcnow_naive()
                 db.session.add(user)
                 current_app.logger.info("New user created: %s", email)
             else:
-                user.last_login = _utcnow_naive()
+                user.last_login = utcnow_naive()
+                user.access_level = access_level
                 if name and not user.name:
                     user.name = name
                 current_app.logger.info("User updated: %s", email)
 
             db.session.commit()
 
-            token, jti, exp = generate_token(
-                user.id, user.email, user.access_level
-            )
+            token, _, _ = generate_token(user.id, user.email, user.access_level)
 
             response = make_response(jsonify({
                 'success': True,

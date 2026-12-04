@@ -72,11 +72,15 @@ def current_payload() -> dict | None:
     return decode_token(token)
 
 
-def _admin_emails() -> set:
+def admin_emails() -> set:
     raw = current_app.config.get('ADMIN_EMAILS') or ''
     if isinstance(raw, str):
         raw = raw.split(',')
     return {email.strip().lower() for email in raw if email and email.strip()}
+
+
+def is_admin_email(email: str) -> bool:
+    return (email or '').strip().lower() in admin_emails()
 
 
 def _authenticate(require_admin: bool):
@@ -85,7 +89,7 @@ def _authenticate(require_admin: bool):
         return jsonify({'success': False, 'error': 'Token requerido o inválido'}), 401
 
     email = (payload.get('email') or '').lower()
-    if require_admin and email not in _admin_emails():
+    if require_admin and not is_admin_email(email):
         return jsonify({'success': False, 'error': 'No autorizado'}), 403
 
     g.user_id = payload.get('user_id')

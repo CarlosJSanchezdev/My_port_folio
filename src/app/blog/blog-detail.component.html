@@ -1,0 +1,33 @@
+<div class="page">
+  <a routerLink="/blog" class="back-link">← Volver al blog</a>
+
+  <p class="loading-note" *ngIf="loading">Cargando artículo…</p>
+
+  <div class="error-note" *ngIf="error" role="alert">
+    <p>{{ error }}</p>
+    <a routerLink="/blog" class="btn btn-secondary">Volver al blog</a>
+  </div>
+
+  <article class="article" *ngIf="article">
+    <header class="article-header">
+      <p class="eyebrow">{{ article.tags && article.tags.length ? article.tags[0] : 'Artículo' }}</p>
+      <h1>{{ article.title }}</h1>
+      <p class="article-lede">{{ article.excerpt }}</p>
+      <div class="meta-row">
+        <span>Carlos Sánchez</span>
+        <span *ngIf="formatDate(article.published_at) as date">{{ date }}</span>
+        <span>{{ article.read_time }} min de lectura</span>
+      </div>
+    </header>
+
+    <div class="article-body" [innerHTML]="contentHtml"></div>
+
+    <footer class="article-footer">
+      <button type="button" class="btn btn-secondary" (click)="copyLink()">
+        {{ copied ? 'Enlace copiado' : 'Copiar enlace' }}
+      </button>
+      <a routerLink="/blog" class="btn btn-quiet">Volver al blog</a>
+      <p class="copy-status" aria-live="polite">{{ copied ? 'Enlace copiado al portapapeles.' : '' }}</p>
+    </footer>
+  </article>
+</div>

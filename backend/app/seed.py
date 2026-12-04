@@ -18,10 +18,10 @@ def seed_database():
         projects = [
             Project(
                 title="My Portfolio",
-                description="Portafolio profesional con Angular 19 y diseño moderno",
+                description="Portafolio profesional con Angular 20, diseño editorial y accesibilidad",
                 github_url="https://github.com/CarlosJSanchezdev/My_port_folio",
                 live_demo_url="",
-                technologies="Angular 19,TypeScript,CSS,SSR",
+                technologies="Angular 20,TypeScript,CSS,Accesibilidad",
                 featured_image="/assets/projects/portfolio.png",
                 category="Web",
                 is_featured=True
@@ -32,7 +32,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/Comai",
                 live_demo_url="",
                 technologies="React Native,TypeScript,Supabase,OpenAI GPT-4,PostgreSQL,Expo",
-                featured_image="/assets/projects/comai.png",
+                featured_image="",
                 category="Mobile",
                 is_featured=True
             ),
@@ -42,7 +42,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/app_message",
                 live_demo_url="",
                 technologies="Python,FastAPI,SQLAlchemy,SQLite,WebSockets",
-                featured_image="/assets/projects/app-message.png",
+                featured_image="",
                 category="Backend",
                 is_featured=True
             ),
@@ -52,7 +52,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/salon_scheduler",
                 live_demo_url="",
                 technologies="Python,Flask,SQLite,HTML,CSS,JavaScript",
-                featured_image="/assets/projects/salon-scheduler.png",
+                featured_image="",
                 category="Web",
                 is_featured=False
             ),
@@ -62,7 +62,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/url_shortener",
                 live_demo_url="",
                 technologies="Python,Flask,SQLite,REST API",
-                featured_image="/assets/projects/url-shortener.png",
+                featured_image="",
                 category="Backend",
                 is_featured=False
             ),
@@ -72,7 +72,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/workList",
                 live_demo_url="",
                 technologies="JavaScript,Node.js,Express,MongoDB",
-                featured_image="/assets/projects/worklist.png",
+                featured_image="",
                 category="Web",
                 is_featured=False
             ),
@@ -82,7 +82,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/San_Rafael_desarrollo",
                 live_demo_url="",
                 technologies="Python,Flask,PostgreSQL,HTML,CSS",
-                featured_image="/assets/projects/san-rafael.png",
+                featured_image="",
                 category="Web",
                 is_featured=False
             ),
@@ -92,7 +92,7 @@ def seed_database():
                 github_url="https://github.com/CarlosJSanchezdev/frontend-coms",
                 live_demo_url="",
                 technologies="React,TypeScript,Tailwind CSS",
-                featured_image="/assets/projects/frontend-coms.png",
+                featured_image="",
                 category="Web",
                 is_featured=False
             )

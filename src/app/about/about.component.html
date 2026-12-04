@@ -1,143 +1,112 @@
-<div class="about-page">
-  <!-- Hero Section -->
-  <section class="hero-section">
-    <div class="hero-content">
-      <div class="hero-text">
-        <div class="hero-greeting animate-fade-in">
-          <span class="wave">👋</span>
-          <span class="greeting-text">Hola, soy</span>
-        </div>
-        <h1 class="hero-title animate-slide-in-left">
-          Carlos Sánchez
-        </h1>
-        <h2 class="hero-subtitle animate-slide-in-left">
-          <span class="typing-text">Desarrollador Full Stack</span>
-        </h2>
-        <p class="hero-description animate-fade-in">
-          Apasionado por crear soluciones digitales innovadoras que transforman ideas en
-          experiencias excepcionales. Especializado en desarrollo web y móvil con tecnologías
-          modernas como Angular, React Native, Python y Node.js.
-        </p>
-        <div class="hero-actions animate-fade-in">
-          <a routerLink="/projects" class="btn btn-primary">
-            Ver Proyectos
-          </a>
-          <a routerLink="/contact" class="btn btn-secondary">
-            Contactar
-          </a>
-        </div>
-      </div>
-      <div class="hero-image animate-scale-in">
-        <div class="image-wrapper">
-          <img src="/assets/profile.png" alt="Carlos Sánchez - Desarrollador Full Stack" class="profile-image" />
-          <div class="image-decoration"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Stats -->
-    <div class="hero-stats">
-      <div class="stat-item animate-fade-in">
-        <div class="stat-value">{{ stats.experience }}</div>
-        <div class="stat-label">Años de Experiencia</div>
-      </div>
-      <div class="stat-item animate-fade-in">
-        <div class="stat-value">{{ stats.projects }}+</div>
-        <div class="stat-label">Proyectos Completados</div>
-      </div>
-      <div class="stat-item animate-fade-in">
-        <div class="stat-value">{{ stats.technologies }}+</div>
-        <div class="stat-label">Tecnologías</div>
-      </div>
-      <div class="stat-item animate-fade-in">
-        <div class="stat-value">{{ stats.satisfaction }}%</div>
-        <div class="stat-label">Satisfacción</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Skills Section -->
-  <section class="skills-section">
-    <div class="section-header">
-      <h2 class="section-title">Habilidades Técnicas</h2>
-      <p class="section-description">
-        Tecnologías y herramientas con las que trabajo
+<div class="page about-page">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">Full stack · Cali, Colombia</p>
+      <h1 id="hero-title">Carlos Sánchez</h1>
+      <p class="hero-lede">
+        Diseño y construyo productos web y móviles con Angular, Python y PostgreSQL.
+        Me interesa el código claro, las interfaces que se entienden sin explicación
+        y los productos que resuelven problemas reales.
       </p>
+
+      <div class="hero-actions">
+        <a routerLink="/projects" class="btn btn-primary">Ver proyectos</a>
+        <a routerLink="/contact" class="btn btn-secondary">Hablemos</a>
+        <a *ngIf="accessLevel() >= 2" [href]="cvUrl" target="_blank" rel="noopener" class="btn btn-quiet">
+          Descargar CV
+        </a>
+      </div>
+
+      <dl class="hero-facts" aria-label="Datos rápidos">
+        <div>
+          <dt>Experiencia</dt>
+          <dd>{{ stats.experience }} {{ stats.experience === '1' ? 'año' : 'años' }}</dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>{{ stats.technologies }}+ tecnologías</dd>
+        </div>
+        <div>
+          <dt>Modalidad</dt>
+          <dd>Remoto</dd>
+        </div>
+      </dl>
     </div>
 
-    <div class="skills-grid">
-      <div class="skill-category" *ngFor="let category of skillCategories">
-        <h3 class="category-title">{{ category.name }}</h3>
-        <div class="skills-list">
-          <div class="skill-item" *ngFor="let skill of category.skills">
-            <div class="skill-icon">{{ skill.icon }}</div>
-            <div class="skill-info">
-              <div class="skill-name">{{ skill.name }}</div>
-              <div class="skill-level">
-                <div class="skill-bar">
-                  <div class="skill-progress" [style.width.%]="skill.level"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <figure class="hero-media">
+      <img
+        src="/assets/profile-720.webp"
+        alt="Carlos Sánchez, desarrollador full stack"
+        width="720"
+        height="960"
+        loading="eager"
+      />
+      <figcaption>Carlos Sánchez · Cali, Colombia</figcaption>
+    </figure>
+  </section>
+
+  <section class="section" aria-labelledby="stack-title">
+    <div class="section-heading">
+      <h2 id="stack-title">Stack de trabajo</h2>
+      <p>Herramientas con las que construyo y mantengo productos.</p>
+    </div>
+
+    <div class="skill-groups">
+      <article class="skill-group" *ngFor="let category of skillCategories">
+        <h3>{{ category.name }}</h3>
+        <ul class="chip-row">
+          <li class="chip" *ngFor="let skill of category.skills">{{ skill.name }}</li>
+        </ul>
+      </article>
     </div>
   </section>
 
-  <!-- About Me Section -->
-  <section class="about-me-section">
-    <div class="about-me-content">
-      <div class="about-me-text">
-        <h2 class="section-title">Sobre Mí</h2>
-        <p>
-          Soy un desarrollador full stack con más de {{ stats.experience }} años de experiencia
-          en el desarrollo de aplicaciones web y móviles. Mi pasión es crear soluciones
-          tecnológicas que resuelvan problemas reales y mejoren la vida de las personas.
-        </p>
-        <p>
-          He trabajado en proyectos que van desde aplicaciones de gestión empresarial hasta
-          plataformas de inteligencia artificial, siempre enfocándome en la calidad del código,
-          la experiencia del usuario y las mejores prácticas de desarrollo.
-        </p>
-        <p>
-          Cuando no estoy programando, me gusta aprender nuevas tecnologías, contribuir a
-          proyectos open source y compartir conocimientos con la comunidad de desarrolladores.
-        </p>
-        <div class="about-me-actions">
-          <a *ngIf="accessLevel() >= 3" [href]="cvUrl" target="_blank" class="btn btn-primary">
-            📄 Descargar CV
-          </a>
-          <a href="https://github.com/CarlosJSanchezdev" target="_blank" class="btn btn-secondary">
-            💻 GitHub
-          </a>
-          <a href="https://www.linkedin.com/in/carlos-sánchez-b9311b32b" target="_blank" class="btn btn-secondary">
-            💼 LinkedIn
-          </a>
-        </div>
-      </div>
-      <div class="about-me-highlights">
-        <div class="highlight-card">
-          <div class="highlight-icon">🎯</div>
-          <h3>Enfoque</h3>
-          <p>Calidad y excelencia en cada línea de código</p>
-        </div>
-        <div class="highlight-card">
-          <div class="highlight-icon">🚀</div>
-          <h3>Innovación</h3>
-          <p>Siempre explorando nuevas tecnologías y metodologías</p>
-        </div>
-        <div class="highlight-card">
-          <div class="highlight-icon">🤝</div>
-          <h3>Colaboración</h3>
-          <p>Trabajo en equipo y comunicación efectiva</p>
-        </div>
-        <div class="highlight-card">
-          <div class="highlight-icon">📚</div>
-          <h3>Aprendizaje</h3>
-          <p>Mejora continua y adaptación constante</p>
-        </div>
+  <section class="section about-grid" aria-labelledby="about-title">
+    <div class="about-copy">
+      <h2 id="about-title">Sobre mí</h2>
+      <p>
+        Soy desarrollador full stack con experiencia construyendo aplicaciones de
+        gestión, plataformas web y productos móviles. Trabajo desde el problema:
+        primero entiendo el flujo y los datos, después elijo las herramientas.
+      </p>
+      <p>
+        He trabajado con Angular, React Native, Python, Flask y PostgreSQL, y me
+        gusta cuidar tanto la experiencia de uso como la calidad del código que
+        queda detrás.
+      </p>
+
+      <div class="about-links">
+        <a href="https://github.com/CarlosJSanchezdev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/carlos-sánchez-b9311b32b" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="mailto:cjsatlas@hotmail.com">Email</a>
       </div>
     </div>
+
+    <aside class="principles" aria-labelledby="principles-title">
+      <h2 id="principles-title">Cómo trabajo</h2>
+      <ol class="principle-list">
+        <li>
+          <span class="principle-index">01</span>
+          <div>
+            <h3>Claridad antes que decoración</h3>
+            <p>La interfaz debe explicar el producto sin ruido ni efectos que distraigan.</p>
+          </div>
+        </li>
+        <li>
+          <span class="principle-index">02</span>
+          <div>
+            <h3>Accesible por defecto</h3>
+            <p>Teclado, foco visible, contraste y semántica forman parte del trabajo, no del final.</p>
+          </div>
+        </li>
+        <li>
+          <span class="principle-index">03</span>
+          <div>
+            <h3>Medir antes de optimizar</h3>
+            <p>Primero funciona; después se mide, se simplifica y se pule.</p>
+          </div>
+        </li>
+      </ol>
+    </aside>
   </section>
 </div>

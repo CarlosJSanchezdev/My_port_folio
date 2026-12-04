@@ -1,211 +1,142 @@
-<div class="contact-page">
-  <!-- Header Section -->
-  <section class="contact-header">
-    <div class="header-content">
-      <h1 class="page-title">Contáctame</h1>
-      <p class="page-description">
-        ¿Tienes un proyecto en mente? ¿Quieres colaborar? ¡Me encantaría escucharte!
-        Completa el formulario o contáctame directamente.
+<div class="page">
+  <header class="page-header">
+    <p class="eyebrow">Contacto</p>
+    <h1 class="page-title">Hablemos</h1>
+    <p class="page-lede">
+      ¿Tienes un proyecto, una colaboración o una pregunta? Escríbeme por el
+      formulario o directamente por email.
+    </p>
+  </header>
+
+  <div class="contact-grid">
+    <aside class="contact-panel surface" aria-labelledby="contact-info-title">
+      <h2 id="contact-info-title">Contacto directo</h2>
+      <p class="contact-intro">
+        Disponible para proyectos freelance y colaboraciones remotas.
       </p>
-    </div>
-  </section>
 
-  <!-- Contact Content -->
-  <section class="contact-content">
-    <div class="content-container">
-      <!-- Contact Info -->
-      <div class="contact-info">
-        <!-- Unified Info Card -->
-        <div class="info-section-card">
-          <h2 class="section-title">Información de Contacto</h2>
+      <ul class="contact-list" *ngIf="ownerInfo().length > 0">
+        <li *ngFor="let info of ownerInfo()">
+          <span class="contact-label">{{ info.label }}</span>
+          <ng-container [ngSwitch]="info.type">
+            <a *ngSwitchCase="'email'" [href]="'mailto:' + info.value">{{ info.value }}</a>
+            <a *ngSwitchCase="'phone'" [href]="'tel:' + info.value">{{ info.value }}</a>
+            <a *ngSwitchCase="'whatsapp'" [href]="'https://wa.me/' + info.value" target="_blank" rel="noopener noreferrer">{{ info.value }}</a>
+            <a *ngSwitchCase="'file'" [href]="cvUrl" target="_blank" rel="noopener">Descargar CV</a>
+            <span *ngSwitchCase="'link'">{{ info.value }}</span>
+            <p *ngSwitchDefault>{{ info.value }}</p>
+          </ng-container>
+        </li>
+      </ul>
 
-          <p class="info-description">
-            Estoy disponible para proyectos freelance, colaboraciones o simplemente
-            para charlar sobre tecnología y desarrollo.
-          </p>
+      <p class="contact-fallback" *ngIf="ownerInfo().length === 0">
+        Escríbeme a <a href="mailto:cjsatlas@hotmail.com">cjsatlas@hotmail.com</a>.
+      </p>
 
-          <!-- Dynamic Info Cards -->
-          <div class="info-cards">
-            @for (info of ownerInfo(); track info.type + info.value) {
-              <div class="info-card">
-                <div class="info-icon">{{ info.icon }}</div>
-                <div class="info-content">
-                  <h3>{{ info.label }}</h3>
-
-                  <!-- Email Link -->
-                  @if (info.type === 'email') {
-                    <a [href]="'mailto:' + info.value">{{ info.value }}</a>
-                  }
-
-                  <!-- Phone/WhatsApp Link (Solo access_level >= 3) -->
-                  @if (info.type === 'phone' || info.type === 'whatsapp') {
-                    @if (accessLevel() >= 3) {
-                      <a [href]="'tel:' + info.value">{{ info.value }}</a>
-                    } @else {
-                      <span class="blur-info">🔒 Verifica tu email para ver</span>
-                    }
-                  }
-
-                  <!-- Link -->
-                  @if (info.type === 'link' || info.type === 'linkedin' || info.type === 'github') {
-                    <a [href]="info.value" target="_blank">{{ info.value }}</a>
-                  }
-
-                  <!-- Text (Horarios - Solo access_level >= 3) -->
-                  @if (info.type === 'hours') {
-                    @if (accessLevel() >= 3) {
-                      <p>{{ info.value }}</p>
-                    } @else {
-                      <span class="blur-info">🔒 Verifica tu email para ver</span>
-                    }
-                  }
-
-                  <!-- Location (Público) -->
-                  @if (info.type === 'location' || info.type === 'text') {
-                    <p>{{ info.value }}</p>
-                  }
-
-                  <!-- File Download (Solo access_level >= 3) -->
-                  @if (info.type === 'file') {
-                    @if (accessLevel() >= 3) {
-                      <a [href]="info.value" download class="download-link">⬇️ Descargar</a>
-                    } @else {
-                      <span class="blur-info">🔒 Verifica tu email para descargar</span>
-                    }
-                  }
-                </div>
-              </div>
-            }
-          </div>
-
-          <!-- Unlock Section (Solo no verificados) -->
-          @if (accessLevel() < 3) {
-            <div class="unlock-section">
-              <button class="unlock-btn" (click)="openVerificationModal()">
-                🔓 Desbloquear Información Premium
-              </button>
-              <p class="unlock-hint">
-                Verifica tu email para ver teléfono, WhatsApp y horarios • Válido por 30 días
-              </p>
-            </div>
-          }
-
-          <!-- Verified Badge -->
-          @if (accessLevel() >= 3) {
-            <div class="verified-badge">
-              <span class="badge-icon">✅</span>
-              <span>Información Premium desbloqueada</span>
-            </div>
-          }
-        </div>
+      <div class="verified-note" *ngIf="accessLevel() >= 2">
+        <span class="verified-dot" aria-hidden="true"></span>
+        Email verificado · información completa
       </div>
 
-      <!-- Social Links -->
+      <div class="unlock" *ngIf="accessLevel() < 2">
+        <p class="unlock-title">¿Necesitas el teléfono o el CV?</p>
+        <p class="unlock-copy">
+          Verifica tu email y desbloquea los datos de contacto directos.
+        </p>
+        <button type="button" class="btn btn-secondary btn-block" (click)="openVerificationModal()">
+          Verificar email
+        </button>
+      </div>
+    </aside>
 
-      <!-- Contact Form -->
-      <div class="contact-form-section">
-        <h2 class="section-title">Envíame un Mensaje</h2>
+    <section class="contact-form-panel surface" aria-labelledby="contact-form-title">
+      <h2 id="contact-form-title">Envíame un mensaje</h2>
 
-        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form"
-          aria-label="Formulario de contacto">
-          <!-- Name Field -->
-          <div class="form-group">
-            <label for="name" class="form-label">Nombre Completo *</label>
-            <input id="name" type="text" formControlName="name" class="form-input" placeholder="Tu nombre"
-              [class.error]="contactForm.get('name')?.invalid && contactForm.get('name')?.touched" aria-required="true"
-              [attr.aria-invalid]="contactForm.get('name')?.invalid && contactForm.get('name')?.touched">
-            <div class="error-message" *ngIf="contactForm.get('name')?.invalid && contactForm.get('name')?.touched">
-              <span *ngIf="contactForm.get('name')?.errors?.['required']">El nombre es requerido</span>
-              <span *ngIf="contactForm.get('name')?.errors?.['minlength']">El nombre debe tener al menos 2
-                caracteres</span>
-            </div>
+      <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="contact-name">Nombre completo</label>
+            <input
+              id="contact-name"
+              type="text"
+              formControlName="name"
+              autocomplete="name"
+              [attr.aria-invalid]="contactForm.get('name')?.invalid && contactForm.get('name')?.touched"
+              [attr.aria-describedby]="contactForm.get('name')?.invalid && contactForm.get('name')?.touched ? 'contact-name-error' : null"
+            />
+            <p class="field-error" id="contact-name-error" role="alert"
+              *ngIf="contactForm.get('name')?.invalid && contactForm.get('name')?.touched">
+              Escribe tu nombre (mínimo 2 caracteres).
+            </p>
           </div>
 
-          <!-- Email Field -->
-          <div class="form-group">
-            <label for="email" class="form-label">Email *</label>
-            <input id="email" type="email" formControlName="email" class="form-input" placeholder="tu@email.com"
-              [class.error]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched"
-              aria-required="true"
-              [attr.aria-invalid]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
-            <div class="error-message" *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
-              <span *ngIf="contactForm.get('email')?.errors?.['required']">El email es requerido</span>
-              <span *ngIf="contactForm.get('email')?.errors?.['email']">Ingresa un email válido</span>
-            </div>
+          <div class="field">
+            <label for="contact-email">Email</label>
+            <input
+              id="contact-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              [attr.aria-invalid]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched"
+              [attr.aria-describedby]="contactForm.get('email')?.invalid && contactForm.get('email')?.touched ? 'contact-email-error' : null"
+            />
+            <p class="field-error" id="contact-email-error" role="alert"
+              *ngIf="contactForm.get('email')?.invalid && contactForm.get('email')?.touched">
+              Escribe un email válido.
+            </p>
           </div>
 
-          <!-- Subject Field -->
-          <div class="form-group">
-            <label for="subject" class="form-label">Asunto *</label>
-            <input id="subject" type="text" formControlName="subject" class="form-input"
-              placeholder="¿De qué quieres hablar?"
-              [class.error]="contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched"
-              aria-required="true">
-            <div class="error-message"
+          <div class="field field-full">
+            <label for="contact-subject">Asunto</label>
+            <input
+              id="contact-subject"
+              type="text"
+              formControlName="subject"
+              autocomplete="off"
+              [attr.aria-invalid]="contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched"
+              [attr.aria-describedby]="contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched ? 'contact-subject-error' : null"
+            />
+            <p class="field-error" id="contact-subject-error" role="alert"
               *ngIf="contactForm.get('subject')?.invalid && contactForm.get('subject')?.touched">
-              El asunto es requerido
-            </div>
+              Escribe un asunto.
+            </p>
           </div>
 
-          <!-- Message Field -->
-          <div class="form-group">
-            <label for="message" class="form-label">Mensaje *</label>
-            <textarea id="message" rows="6" formControlName="message" class="form-textarea"
-              placeholder="Cuéntame sobre tu proyecto o idea..."
-              [class.error]="contactForm.get('message')?.invalid && contactForm.get('message')?.touched"
-              aria-required="true"
-              [attr.aria-invalid]="contactForm.get('message')?.invalid && contactForm.get('message')?.touched"></textarea>
-            <div class="error-message"
+          <div class="field field-full">
+            <label for="contact-message">Mensaje</label>
+            <textarea
+              id="contact-message"
+              formControlName="message"
+              rows="6"
+              [attr.aria-invalid]="contactForm.get('message')?.invalid && contactForm.get('message')?.touched"
+              [attr.aria-describedby]="contactForm.get('message')?.invalid && contactForm.get('message')?.touched ? 'contact-message-error' : null"
+            ></textarea>
+            <p class="field-error" id="contact-message-error" role="alert"
               *ngIf="contactForm.get('message')?.invalid && contactForm.get('message')?.touched">
-              <span *ngIf="contactForm.get('message')?.errors?.['required']">El mensaje es requerido</span>
-              <span *ngIf="contactForm.get('message')?.errors?.['minlength']">El mensaje debe tener al menos 10
-                caracteres</span>
-            </div>
+              Cuéntame un poco más (mínimo 10 caracteres).
+            </p>
           </div>
+        </div>
 
-          <!-- Submit Button -->
-          <button type="submit" class="btn btn-primary submit-btn" [disabled]="contactForm.invalid || isSubmitting()"
-            [class.loading]="isSubmitting()">
-            <span *ngIf="!isSubmitting()">📨 Enviar Mensaje</span>
-            <span *ngIf="isSubmitting()">⏳ Enviando...</span>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Enviando…' : 'Enviar mensaje' }}
           </button>
-
-          <!-- Form Message -->
-          <div class="form-message" *ngIf="formMessage()" [class.success]="messageType() === 'success'"
-            [class.error]="messageType() === 'error'">
+          <p class="form-status" role="status" aria-live="polite"
+            [class.is-error]="messageType() === 'error'"
+            [class.is-success]="messageType() === 'success'">
             {{ formMessage() }}
-          </div>
-        </form>
-      </div>
-    </div> <!-- Closing content-container -->
-  </section>
-
-  <!-- FAQ Section -->
-  <section class="faq-section">
-    <div class="faq-container">
-      <h2 class="section-title">Preguntas Frecuentes</h2>
-      <div class="faq-grid">
-        <div class="faq-item">
-          <h3>⏱️ ¿Cuál es tu tiempo de respuesta?</h3>
-          <p>Generalmente respondo en menos de 24 horas durante días hábiles.</p>
+          </p>
         </div>
-        <div class="faq-item">
-          <h3>💼 ¿Estás disponible para proyectos freelance?</h3>
-          <p>Sí, estoy abierto a proyectos freelance interesantes y desafiantes.</p>
-        </div>
-        <div class="faq-item">
-          <h3>🌍 ¿Trabajas de forma remota?</h3>
-          <p>Sí, trabajo completamente remoto con equipos de todo el mundo.</p>
-        </div>
-        <div class="faq-item">
-          <h3>💰 ¿Cómo son tus tarifas?</h3>
-          <p>Depende del proyecto. Contáctame para discutir los detalles y obtener una cotización.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+      </form>
+    </section>
+  </div>
 </div>
 
-<!-- Verification Modal -->
-<app-verification-modal [isOpen]="isVerificationModalOpen()" [email]="verificationEmail()" [name]="verificationName()"
-  (verified)="onVerified()" (closed)="closeVerificationModal()"></app-verification-modal>
+<app-verification-modal
+  [isOpen]="isVerificationModalOpen()"
+  [email]="verificationEmail()"
+  [name]="verificationName()"
+  (verified)="onVerified()"
+  (closed)="closeVerificationModal()"
+></app-verification-modal>

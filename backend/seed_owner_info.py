@@ -18,19 +18,16 @@ def seed_owner_info():
         # Clear existing data
         OwnerInfo.query.delete()
         
-        # Level 1: Public information (None currently)
+        # Niveles: 1 = público, 2 = email verificado, 3 = propietario.
+        # El email y la ubicación son públicos; el resto requiere verificación.
         public_info = []
-        
-        # Level 2: Verified email users (None currently)
         verified_info = []
-        
-        # Level 3: Premium users (Full Access)
-        premium_info = [
+        owner_info_items = [
             OwnerInfo(
                 info_key='email',
                 info_value='cjsatlas@hotmail.com',
                 info_type='email',
-                required_level=3,
+                required_level=1,
                 display_label='Email',
                 icon='📧',
                 order=1
@@ -39,7 +36,7 @@ def seed_owner_info():
                 info_key='location',
                 info_value='Santiago de Cali, Colombia',
                 info_type='location',
-                required_level=3,
+                required_level=1,
                 display_label='Ubicación',
                 icon='📍',
                 order=2
@@ -48,7 +45,7 @@ def seed_owner_info():
                 info_key='phone',
                 info_value='+573176913321',
                 info_type='phone',
-                required_level=3,
+                required_level=2,
                 display_label='Teléfono',
                 icon='📱',
                 order=3
@@ -57,7 +54,7 @@ def seed_owner_info():
                 info_key='whatsapp',
                 info_value='573176913321',
                 info_type='whatsapp',
-                required_level=3,
+                required_level=2,
                 display_label='WhatsApp',
                 icon='💬',
                 order=4
@@ -66,7 +63,7 @@ def seed_owner_info():
                 info_key='hours',
                 info_value='Lun - Vie: 9:00 AM - 6:00 PM',
                 info_type='hours',
-                required_level=3,
+                required_level=2,
                 display_label='Horario',
                 icon='⏰',
                 order=5
@@ -75,7 +72,7 @@ def seed_owner_info():
                 info_key='cv_download',
                 info_value='/assets/cv/carlos_sanchez_cv.pdf',
                 info_type='file',
-                required_level=3,
+                required_level=2,
                 display_label='CV Descargable',
                 icon='📄',
                 order=6
@@ -84,7 +81,7 @@ def seed_owner_info():
                 info_key='portfolio_private',
                 info_value='/portfolio/private',
                 info_type='link',
-                required_level=3,
+                required_level=2,
                 display_label='Portafolio Privado',
                 icon='🔐',
                 order=7
@@ -92,7 +89,7 @@ def seed_owner_info():
         ]
         
         # Add all info to database
-        for info in public_info + verified_info + premium_info:
+        for info in public_info + verified_info + owner_info_items:
             db.session.add(info)
         
         db.session.commit()
@@ -100,7 +97,7 @@ def seed_owner_info():
         print("✅ Owner info seeded successfully!")
         print(f"   - {len(public_info)} public items (Level 1)")
         print(f"   - {len(verified_info)} verified items (Level 2)")
-        print(f"   - {len(premium_info)} premium items (Level 3)")
+        print(f"   - {len(owner_info_items)} premium items (Level 2)")
 
 if __name__ == '__main__':
     seed_owner_info()

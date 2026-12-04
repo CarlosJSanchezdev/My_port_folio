@@ -10,6 +10,8 @@ load_dotenv('.env.local', override=True)
 
 from app import create_app, db
 from app.models.projects import Project
+from datetime import datetime
+
 from app.models.blog import BlogPost
 
 def seed_local_db():
@@ -26,8 +28,8 @@ def seed_local_db():
         projects = [
             Project(
                 title="My Portfolio",
-                description="Portafolio profesional con Angular 19 y diseño moderno",
-                technologies="Angular 19,TypeScript,CSS,SSR",
+                description="Portafolio profesional con Angular 20, diseño editorial y accesibilidad",
+                technologies="Angular 20,TypeScript,CSS,Accesibilidad",
                 github_url="https://github.com/CarlosJSanchezdev/My_port_folio",
                 live_demo_url="https://my-port-folio-8510.vercel.app",
                 featured_image="/assets/projects/portfolio.png",
@@ -40,7 +42,7 @@ def seed_local_db():
                 technologies="React Native,TypeScript,Supabase,OpenAI GPT-4",
                 github_url="https://github.com/CarlosJSanchezdev/Comai",
                 live_demo_url="",
-                featured_image="/assets/projects/comai.png",
+                featured_image="",
                 category="Mobile",
                 is_featured=True
             ),
@@ -50,7 +52,7 @@ def seed_local_db():
                 technologies="Python,FastAPI,SQLAlchemy,WebSockets",
                 github_url="https://github.com/CarlosJSanchezdev/app_message",
                 live_demo_url="",
-                featured_image="/assets/projects/app-message.png",
+                featured_image="",
                 category="Backend",
                 is_featured=True
             ),
@@ -81,8 +83,8 @@ Angular 19 representa un gran paso adelante en el ecosistema de desarrollo web, 
                 excerpt="Descubre las nuevas características de Angular 19 y cómo aprovecharlas para crear aplicaciones web más rápidas y eficientes.",
                 tags="Angular,TypeScript,Web Development",
                 read_time=5,
-                published=True
-            ),
+                published=True,
+                published_at=datetime(2025, 1, 15)            ),
             BlogPost(
                 title="React Native vs Flutter: ¿Cuál Elegir en 2025?",
                 slug="react-native-vs-flutter-2025",
@@ -105,8 +107,8 @@ Para proyectos con equipos JavaScript existentes, React Native es ideal. Para ap
                 excerpt="Comparativa detallada entre React Native y Flutter para ayudarte a decidir la mejor opción para tu próximo proyecto móvil.",
                 tags="React Native,Flutter,Mobile Development",
                 read_time=7,
-                published=True
-            ),
+                published=True,
+                published_at=datetime(2025, 1, 10)            ),
             BlogPost(
                 title="FastAPI: El Framework Python para APIs Modernas",
                 slug="fastapi-framework-python-moderno",
@@ -135,8 +137,8 @@ FastAPI es mi elección para nuevos proyectos backend en Python.""",
                 excerpt="Aprende por qué FastAPI se ha convertido en la opción preferida para construir APIs REST de alto rendimiento con Python.",
                 tags="Python,FastAPI,API Development",
                 read_time=6,
-                published=True
-            ),
+                published=True,
+                published_at=datetime(2025, 1, 5)            ),
         ]
         
         for post in blog_posts:

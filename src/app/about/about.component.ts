@@ -1,20 +1,13 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, OnInit, Inject, PLATFORM_ID, signal } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AuthService } from '../services/auth.service';
 import { environment } from '../../environments/environment';
-
+import { AuthService } from '../services/auth.service';
 import { PERSONAL_INFO, SKILLS } from '../config/portfolio.config';
-
-interface Skill {
-  name: string;
-  icon: string;
-  level: number;
-}
 
 interface SkillCategory {
   name: string;
-  skills: Skill[];
+  skills: { name: string; icon: string; level: number }[];
 }
 
 @Component({
@@ -22,19 +15,18 @@ interface SkillCategory {
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './about.component.html',
-  styleUrls: ['./about.component.css']
+  styleUrls: ['./about.component.css'],
 })
 export class AboutComponent implements OnInit {
-  // Signals para estado reactivo
   readonly stats = PERSONAL_INFO.stats;
   readonly accessLevel = signal<number>(1);
   readonly cvUrl = `${environment.apiUrl}/protected/cv`;
 
-  skillCategories: SkillCategory[] = [
+  readonly skillCategories: SkillCategory[] = [
     { name: 'Frontend', skills: SKILLS.frontend },
     { name: 'Backend', skills: SKILLS.backend },
     { name: 'Mobile', skills: SKILLS.mobile },
-    { name: 'Tools & Others', skills: SKILLS.tools }
+    { name: 'Herramientas', skills: SKILLS.tools },
   ];
 
   constructor(
