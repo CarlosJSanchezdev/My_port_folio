@@ -1,8 +1,8 @@
 # Rediseño UI — My_port_folio
 
-**Fecha:** 2026-12-04 · **Modo:** implementación sobre Angular 20 existente (sin commit).
+**Fecha:** 2026-12-04 · **Modo:** implementación sobre Angular 20 existente; base entregada en el commit `69434cc`.
 **Referencia:** HTML de iPortfolio (BootstrapMade) aportado por el usuario como dirección, y auditoría previa [AUDITORIA-UI-TASTE.md](AUDITORIA-UI-TASTE.md).
-**Evidencia validada:** [`.ui-audit/redesign/final/visual-evidence.json`](.ui-audit/redesign/final/visual-evidence.json) — `ok: true`, 51 archivos verificados.
+**Paleta vigente y evidencia:** [PALETA-UI.md](PALETA-UI.md).
 
 ## Decisión
 
@@ -15,9 +15,9 @@ Se conservaron blog, contacto, auth JWT, proyectos desde API y el despliegue act
 ## Contrato de dirección
 
 - **Tesis:** portafolio editorial y tranquilo; el trabajo y la información mandan, no los efectos.
-- **Mundo visual:** rail verde oliva profundo (`#20251f`) + canvas hueso (`#f5f4ef`) + un solo acento sage (`#5f705c`); Poppins para display, Inter para lectura; hairlines, radios 6/10/14 y sombras solo en overlays.
+- **Mundo visual:** 60 % Luminoso Canario (`#ECEBE5`) + superficies `#FFFEFA`, 30 % Intereso Plata (`#20251F`) en rail/estructura y 10 % Discreto Grafito (`#4D554A`) como acento; Rubí (`#A6362C`) y Mandarina (`#8A5A12`) solo semánticos. Detalle en [PALETA-UI.md](PALETA-UI.md). Poppins para display, Inter para lectura; hairlines, radios 6/10/14 y sombras solo en overlays.
 - **Primer viewport:** identidad fija en desktop, nombre/rol/propuesta, dos CTAs y tres datos reales; en móvil barra superior de 64 px con menú de 48×48.
-- **Navegación:** sidebar desktop, panel móvil con `aria-expanded`/`aria-controls`, cierre con Escape y foco visible.
+- **Navegación:** sidebar desktop desde 1280 px, header móvil sticky en 1024–1279 y móvil, panel con `aria-expanded`/`aria-controls`, cierre con Escape y foco visible.
 - **Autoridad:** reemplazo visual autorizado por el usuario; se preservan contratos de datos, rutas y auth.
 
 ## Qué cambió
@@ -56,14 +56,14 @@ Se conservaron blog, contacto, auth JWT, proyectos desde API y el despliegue act
 - Eliminado `og-image.png` inexistente y metadatos duplicados de `AppComponent`.
 
 ### Rendimiento
-- Bundle de producción: **425.37 kB** inicial (antes 461.49 kB), estilos 7.14 kB.
+- Bundle de producción: **425.98 kB** inicial (antes 461.49 kB), estilos 7.73 kB.
 - Fuentes cargadas con `<link>` en vez de `@import` bloqueante.
 - `profile-720.webp` 720×960, 17 KB, con `width`/`height`; imagen de proyectos comprimida.
 - Sin nuevas dependencias (Bootstrap/AOS/Swiper/Isotope **no** se instalaron).
 
 ## Verificación
 
-- `npm run build`: OK, 425.37 kB.
+- `npm run build`: OK, 425.98 kB.
 - **axe-core 4.12.1:** 0 violaciones en About, Projects, Blog, Contact, Blog detail, modal, desktop y móvil. Queda 1 “incomplete” de color-contrast en Projects/Blog por fondos con gradiente decorativo, sin nodo fallido.
 - Flujos ejercitados: skip link (Tab/Enter → `MAIN`), menú móvil (48×48, ARIA, Escape), filtros Projects/Blog, formulario inválido → recuperación (`aria-describedby`, 0 errores), modal (foco inicial, trap, Escape, foco restaurado), blog detail (ruta, Markdown, copiar enlace), 404.
 - Capturas: [desktop About](.ui-audit/redesign/final/desktop-about.png), [Projects](.ui-audit/redesign/final/desktop-projects.png), [Blog](.ui-audit/redesign/final/desktop-blog.png), [Contact](.ui-audit/redesign/final/desktop-contact.png), [Blog detail](.ui-audit/redesign/final/desktop-blog-detail.png), [modal](.ui-audit/redesign/final/desktop-modal.png), [404](.ui-audit/redesign/final/desktop-404.png), [móvil About](.ui-audit/redesign/final/mobile-about.png), [menú móvil](.ui-audit/redesign/final/mobile-menu.png).
@@ -79,4 +79,4 @@ La pasada de validación en dispositivos y tipografía está en [RESPONSIVE-UI.m
 3. **Datos de producción:** la BD de Supabase conserva textos/imágenes viejas del proyecto; hay que actualizarla o correr los seeds actualizados. La BD local ya está corregida.
 4. No se probó Firefox/Safari, dispositivo físico ni lector de pantalla. No se envió email real ni mensaje de contacto.
 5. No hay UI de administración para blog/mensajes; sigue siendo API.
-6. El proyecto sigue **sin commit** y los servidores locales (`:5001` backend, `:4200` frontend) están levantados para revisión.
+6. El rediseño base quedó en el commit `69434cc`; la paleta 60-30-10 se refinó después y está documentada en [PALETA-UI.md](PALETA-UI.md). Los servidores locales (`:5001` backend, `:4200` frontend) están levantados para revisión.

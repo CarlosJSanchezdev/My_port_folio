@@ -383,7 +383,7 @@ Smoke test del factory con configuración tipo producción: 21 rutas cargan y CO
 
 ## 8. Ejecución Fase 1
 
-**Estado:** código y tests listos, **sin commit** (pendiente de prueba del usuario).
+**Estado:** código y tests listos; Fase 1 y rediseño base entregados en el commit `69434cc`.
 
 ### Decisiones de diseño
 

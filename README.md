@@ -84,8 +84,9 @@ El backend debe estar corriendo para proyectos, blog, contacto y auth.
 
 El shell usa un rail de identidad fijo en desktop y una barra superior sticky con
 menú desplegable en móvil. El rail incluye avatar, nombre, navegación y redes.
-Breakpoints principales: sidebar hasta 1024 px; hero/apartados a una columna por
-debajo de 1100 px; móvil a partir de 640 px.
+Breakpoints principales: rail desde **1280 px**; de 1024 a 1279 px se usa el
+header móvil a ancho completo; hero/apartados a una columna por debajo de
+1100 px; móvil a partir de 640 px.
 
 ### Accesibilidad y responsive
 
@@ -95,9 +96,9 @@ debajo de 1100 px; móvil a partir de 640 px.
   restauración de foco.
 - Formularios con `aria-invalid`, `aria-describedby`, `role="alert"` y
   autocomplete.
-- Validado con agent-browser en 320, 360, 393, 402, 412, 768, 820, 1024 y
-  1440 px, landscape y texto al 200 %; axe-core sin violaciones en las páginas
-  medidas. Evidencia y límites en
+- Validado con agent-browser en 320, 360, 393, 402, 412, 768, 820, 1024, 1279,
+  1280 y 1440 px, landscape y texto al 200 %; axe-core sin violaciones en las
+  páginas medidas. Evidencia y límites en
   [`RESPONSIVE-UI.md`](RESPONSIVE-UI.md).
 - Tipografía: Inter para lectura (400/500/600/700) y Poppins 600 para display.
 
@@ -190,4 +191,5 @@ con `tenant/user ... not found`: cambia a SQLite en local.
 | [`AUDITORIA-UB-MODE.md`](AUDITORIA-UB-MODE.md) | Auditoría técnica y plan de mejora por fases |
 | [`AUDITORIA-UI-TASTE.md`](AUDITORIA-UI-TASTE.md) | Auditoría UI previa al rediseño |
 | [`REDISENO-UI.md`](REDISENO-UI.md) | Rediseño implementado: shell, páginas, accesibilidad y evidencia |
+| [`PALETA-UI.md`](PALETA-UI.md) | Paleta canónica, distribución 60-30-10, tokens y contraste |
 | [`RESPONSIVE-UI.md`](RESPONSIVE-UI.md) | Validación responsive y tipográfica en móvil/tablet |

@@ -52,7 +52,7 @@
 }
 
 .rail-name:hover {
-  color: #ffffff;
+  color: var(--surface);
 }
 
 .rail-role {
@@ -74,7 +74,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #9cba8f;
+  background: var(--ink-inverse);
 }
 
 .rail-nav {
@@ -105,7 +105,7 @@
   left: 0;
   width: 2px;
   height: 0;
-  background: #9cba8f;
+  background: var(--ink-inverse);
   border-radius: var(--radius-full);
   transform: translateY(-50%);
   transition: height var(--duration-fast) var(--ease-out);
@@ -177,7 +177,7 @@
   display: none;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   .rail {
     display: none;
   }

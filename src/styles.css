@@ -4,28 +4,34 @@
    ========================================================= */
 
 :root {
-  --canvas: #f5f4ef;
-  --canvas-soft: #ecebe5;
+  /* 60% — dominante: Luminoso Canario */
+  --canvas: #ecebe5;
+  --canvas-soft: color-mix(in oklab, var(--canvas) 96%, var(--rail));
   --surface: #fffefa;
-  --surface-muted: #f0efe9;
+  --surface-muted: color-mix(in oklab, var(--surface) 60%, var(--canvas));
+
+  /* 30% — estructura: Intereso Plata */
   --rail: #20251f;
-  --rail-soft: #2b3229;
-  --rail-line: #3a4237;
+  --rail-soft: color-mix(in oklab, var(--rail) 92%, var(--canvas));
+  --rail-line: color-mix(in oklab, var(--rail) 80%, var(--canvas));
 
-  --ink: #23271f;
+  --ink: #20251f;
   --ink-soft: #4d554a;
-  --ink-muted: #636b60;
-  --ink-inverse: #f4f3ec;
-  --ink-inverse-muted: #b9c0b2;
+  --ink-muted: color-mix(in oklab, var(--ink-soft) 85%, var(--canvas));
+  --ink-inverse: #ecebe5;
+  --ink-inverse-muted: color-mix(in oklab, var(--canvas) 70%, var(--rail));
 
-  --accent: #5f705c;
-  --accent-dark: #495845;
-  --accent-soft: #e3e8df;
+  /* 10% — acento: Discreto Grafito; rubí/mandarina solo semánticos */
+  --accent: #4d554a;
+  --accent-dark: color-mix(in oklab, var(--accent) 78%, var(--rail));
+  --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
   --danger: #a6362c;
+  --danger-soft: color-mix(in oklab, var(--danger) 10%, var(--surface));
   --warning: #8a5a12;
+  --warning-soft: color-mix(in oklab, var(--warning) 10%, var(--surface));
 
-  --line: #dcded4;
-  --line-strong: #c4c9ba;
+  --line: color-mix(in oklab, var(--ink) 12%, var(--canvas));
+  --line-strong: color-mix(in oklab, var(--ink) 22%, var(--canvas));
   --shadow-sm: 0 1px 2px rgba(32, 37, 31, 0.06);
   --shadow-md: 0 10px 24px -16px rgba(32, 37, 31, 0.35);
   --shadow-lg: 0 24px 48px -24px rgba(32, 37, 31, 0.35);
@@ -443,7 +449,7 @@ button {
   }
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1279px) {
   .main {
     width: 100%;
     margin-left: 0;
@@ -451,7 +457,7 @@ button {
   }
 
   .page {
-    max-width: 760px;
+    max-width: 860px;
   }
 }
 
