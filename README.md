@@ -167,10 +167,10 @@ con `tenant/user ... not found`: cambia a SQLite en local.
 - CORS se configura con `FRONTEND_URL`/`CORS_ORIGINS` (allowlist, sin comodines).
   `CORS_ORIGINS` tiene prioridad y debe listar el dominio **real** de Vercel; si se
   define, `FRONTEND_URL` no alcanza para CORS. En este proyecto el frontend actual
-  es `https://carlsjsanchez.vercel.app` (el dominio antiguo
-  `https://carlosjsanchezdev.vercel.app` no es el mismo: cambia “carlos” por
-  “carls”). Ejemplo de allowlist:
-  `CORS_ORIGINS=https://carlsjsanchez.vercel.app,https://carlosjsanchezdev.vercel.app`
+  es `https://carlosjsanchez.vercel.app`; el dominio antiguo
+  `https://carlosjsanchezdev.vercel.app` puede mantenerse en la lista mientras
+  siga activo. Ejemplo de allowlist:
+  `CORS_ORIGINS=https://carlosjsanchez.vercel.app,https://carlosjsanchezdev.vercel.app`
 - `RESEND_SENDER_EMAIL` debe usar un dominio verificado en Resend; con
   `onboarding@resend.dev` solo se puede enviar al email dueño de la cuenta.
 
@@ -179,7 +179,7 @@ Comprobación rápida de CORS en producción (debe devolver
 
 ```bash
 curl -sS -D - -o /dev/null \
-  -H "Origin: https://carlsjsanchez.vercel.app" \
+  -H "Origin: https://carlosjsanchez.vercel.app" \
   https://my-port-folio-n6vb.onrender.com/api/projects/ \
   | grep -i "access-control-allow-origin"
 ```

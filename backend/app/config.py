@@ -8,19 +8,38 @@ DEFAULT_LOCAL_ORIGINS = (
     'http://127.0.0.1:4200',
 )
 
+# Dominios de producción del frontend en Vercel. Se mantienen siempre en la
+# allowlist para que un cambio de dominio en Vercel no vuelva a romper CORS.
+PRODUCTION_FRONTEND_ORIGINS = (
+    'https://carlosjsanchez.vercel.app',
+    'https://carlosjsanchezdev.vercel.app',
+)
+
 
 def _bool_env(name, default=False):
     return os.getenv(name, str(default)).lower() == 'true'
 
 
 def _cors_origins():
-    """Orígenes permitidos. En producción se configuran con CORS_ORIGINS o FRONTEND_URL."""
+    """Orígenes permitidos.
+
+    Combina CORS_ORIGINS, FRONTEND_URL y los dominios de producción conocidos.
+    Antes CORS_ORIGINS tenía prioridad exclusiva sobre FRONTEND_URL, lo que
+    dejaba fuera al frontend si CORS_ORIGINS conservaba un dominio viejo.
+    """
+    candidates = list(PRODUCTION_FRONTEND_ORIGINS)
+
     raw = os.getenv('CORS_ORIGINS')
     if raw:
-        candidates = raw.split(',')
-    else:
-        frontend_url = os.getenv('FRONTEND_URL')
-        candidates = [frontend_url] if frontend_url else list(DEFAULT_LOCAL_ORIGINS)
+        candidates += raw.split(',')
+
+    frontend_url = os.getenv('FRONTEND_URL')
+    if frontend_url:
+        candidates.append(frontend_url)
+
+    if not candidates:
+        candidates = list(DEFAULT_LOCAL_ORIGINS)
+
     return sorted({item.strip().rstrip('/') for item in candidates if item and item.strip()})
 
 
