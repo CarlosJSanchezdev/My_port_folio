@@ -161,18 +161,39 @@ con `tenant/user ... not found`: cambia a SQLite en local.
 ### Backend (Render)
 
 - Start command: `gunicorn run:app`
-- Variables: `SECRET_KEY`, `DATABASE_URL`, `RESEND_API_KEY`, `FRONTEND_URL`,
-  `ADMIN_EMAILS`, `AUTH_COOKIE_SECURE=true`, `AUTH_COOKIE_SAMESITE=None`
+- Variables: `SECRET_KEY`, `DATABASE_URL`, `RESEND_API_KEY`, `RESEND_SENDER_EMAIL`,
+  `FRONTEND_URL`, `CORS_ORIGINS`, `PORTFOLIO_URL`, `ADMIN_EMAILS`,
+  `AUTH_COOKIE_SECURE=true`, `AUTH_COOKIE_SAMESITE=None`
 - CORS se configura con `FRONTEND_URL`/`CORS_ORIGINS` (allowlist, sin comodines).
+  `CORS_ORIGINS` tiene prioridad y debe listar el dominio **real** de Vercel; si se
+  define, `FRONTEND_URL` no alcanza para CORS. En este proyecto el frontend actual
+  es `https://carlsjsanchez.vercel.app` (el dominio antiguo
+  `https://carlosjsanchezdev.vercel.app` no es el mismo: cambia “carlos” por
+  “carls”). Ejemplo de allowlist:
+  `CORS_ORIGINS=https://carlsjsanchez.vercel.app,https://carlosjsanchezdev.vercel.app`
+- `RESEND_SENDER_EMAIL` debe usar un dominio verificado en Resend; con
+  `onboarding@resend.dev` solo se puede enviar al email dueño de la cuenta.
+
+Comprobación rápida de CORS en producción (debe devolver
+`access-control-allow-origin` en la respuesta **GET**, no solo en el `OPTIONS`):
+
+```bash
+curl -sS -D - -o /dev/null \
+  -H "Origin: https://carlsjsanchez.vercel.app" \
+  https://my-port-folio-n6vb.onrender.com/api/projects/ \
+  | grep -i "access-control-allow-origin"
+```
 
 ## Solución de problemas
 
 | Síntoma | Causa / solución |
 |---|---|
 | `SECRET_KEY y JWT_SECRET_KEY son obligatorios` | Falta `.env.local` o la variable; revisa la sección de configuración. |
-| `tenant/user ... not found` | `DATABASE_URL` de Supabase obsoleta; usa SQLite local. |
+| `tenant/user ... not found` | `DATABASE_URL` de Supabase obsoleta; usa SQLite local. En Render actualiza el connection string al proyecto Supabase vigente. |
 | `Address already in use` en 5001 | Otro backend levantado: ciérralo o usa `PORT=5002 python run_local.py` (y ajusta `environment.ts`). |
-| Error CORS desde el frontend | Añade `http://localhost:4200` a `FRONTEND_URL`/`CORS_ORIGINS` o revisa la cookie (`SameSite=Lax` en local). |
+| Error CORS desde el frontend | Añade `http://localhost:4200` a `FRONTEND_URL`/`CORS_ORIGINS` o revisa la cookie (`SameSite=Lax` en local). En producción agrega el dominio real de Vercel a `CORS_ORIGINS` y verifica el GET con `curl`; un `OPTIONS` 200 no basta. |
+| El frontend de Vercel no carga datos, pero Render muestra `GET ... 200` | El navegador está bloqueando la respuesta por CORS: falta `Access-Control-Allow-Origin` para el origen real de Vercel. Corrige `CORS_ORIGINS` en Render y redeploy. |
+| `request-verification` devuelve 500 con Resend 403 | Resend está en modo test con `onboarding@resend.dev`: solo permite enviar a `cjsatlas@hotmail.com`. Verifica un dominio en Resend y cambia `RESEND_SENDER_EMAIL` (o prueba solo con tu propio email). |
 | Los proyectos/blog aparecen vacíos | Ejecuta `python seed_local.py` en local (destructivo) o revisa la BD. |
 
 ## Funcionalidades
